@@ -423,7 +423,7 @@ namespace FSAutoQuest.Vats
             catch { }
         }
 
-        private static bool IsVaultInEmergency()
+        internal static bool IsVaultInEmergency()
         {
             try
             {

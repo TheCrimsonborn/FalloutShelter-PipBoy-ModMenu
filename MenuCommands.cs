@@ -60,6 +60,13 @@ namespace FSAutoQuest.Menu
         internal static BepInEx.Logging.ManualLogSource Log;
         private static FieldInfo _fPersist = null;
         private static FieldInfo _fDecryptPassphrase = null;
+        private static FieldInfo _fIvBytes = null;
+        private static FieldInfo _fKeyBytes = null;
+        private static FieldInfo _fFsDwellers = null;
+        private static FieldInfo _fFsDwellerExps = null;
+        private static FieldInfo _fFsDwellerStats = null;
+        private static FieldInfo _fFsTrainingSlots = null;
+        private static FieldInfo _fFsDwellerHappiness = null;
         internal static void SetPersistentSettings(global::CTDynamicModMenu.CTDynamicModMenu menu, bool val)
         {
             if (menu == null) return;
@@ -92,19 +99,71 @@ namespace FSAutoQuest.Menu
                     var patchesType = Type.GetType("FSCheat.Patches, FSCheat");
                     if (patchesType != null)
                     {
-                        _fDecryptPassphrase = patchesType.GetField("decryptPassphrase", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                        var targetMethod = patchesType.GetMethod("CyDecryptPostfix", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                        var prefixMethod = typeof(MenuPlugin).GetMethod("CyDecryptPostfixPrefix", BindingFlags.Static | BindingFlags.NonPublic);
-                        if (targetMethod != null && prefixMethod != null)
+                        const BindingFlags sFlags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                        _fDecryptPassphrase = patchesType.GetField("decryptPassphrase", sFlags);
+                        _fIvBytes = patchesType.GetField("ivBytes", sFlags);
+                        _fKeyBytes = patchesType.GetField("keyBytes", sFlags);
+                        _fFsDwellers = patchesType.GetField("dwellers", sFlags);
+                        _fFsDwellerExps = patchesType.GetField("dwellerExperiences", sFlags);
+                        _fFsDwellerStats = patchesType.GetField("dwellerStats", sFlags);
+                        _fFsTrainingSlots = patchesType.GetField("trainingSlots", sFlags);
+
+                        var maxHappyType = Type.GetType("FSCheat.Cheats.MaxHappyDwellers, FSCheat");
+                        if (maxHappyType != null)
+                            _fFsDwellerHappiness = maxHappyType.GetField("dwellerHappinessList", sFlags);
+
+                        int silenced = 0;
+                        silenced += TryPatchPrefix(harmony, patchesType, "CyDecryptPostfix", "CyDecryptPostfixPrefix");
+                        silenced += TryPatchPrefix(harmony, patchesType, "DecryptPostfix", "SkipVoidPatchPrefix");
+                        silenced += TryPatchPrefix(harmony, patchesType, "CyGetVectorBytesPostfix", "CyGetVectorBytesPostfixPrefix");
+                        silenced += TryPatchPrefix(harmony, patchesType, "CyGetPassphraseBytesPostfix", "CyGetPassphraseBytesPostfixPrefix");
+                        silenced += TryPatchPrefix(harmony, patchesType, "AddDwellerToList", "AddDwellerToListPrefix");
+                        silenced += TryPatchPrefix(harmony, patchesType, "DwellerExperienceConstructorPatch", "DwellerExpCtorPrefix");
+                        silenced += TryPatchPrefix(harmony, patchesType, "DwellerStatsConstructorPatch", "DwellerStatsCtorPrefix");
+                        silenced += TryPatchPrefix(harmony, patchesType, "TrainingSlotGetRef", "TrainingSlotGetRefPrefix");
+
+                        // Vault yuklenirken/degistirilirken eski sahneden kalan olu Unity referanslarini temizle
+                        var dmAwake = patchesType.GetMethod("DwellerManagerAwake", sFlags);
+                        var dmCleanup = typeof(MenuPlugin).GetMethod("DwellerManagerAwakeCleanupPostfix", sFlags);
+                        if (dmAwake != null && dmCleanup != null)
                         {
-                            harmony.Patch(targetMethod, new HarmonyLib.HarmonyMethod(prefixMethod));
-                            Logger.LogInfo("FSCheat save log spam engellendi (Performans optimize edildi).");
+                            harmony.Patch(dmAwake, null, new HarmonyLib.HarmonyMethod(dmCleanup));
+                        }
+
+                        Logger.LogInfo("FSCheat log spam engellendi (" + silenced + " yama optimize edildi).");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning("FSCheat performans yamasi basarisiz: " + ex.Message);
+                }
+                try
+                {
+                    // VATS.dll yukluyse, her kare tum odalari refleksiyonla tarayan IsAnyIncidentActive metodunu O(1) hale getir
+                    Type vatsType = null;
+                    foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        try
+                        {
+                            vatsType = asm.GetType("VATS.SpeedBoostPlugin");
+                            if (vatsType != null) break;
+                        }
+                        catch { }
+                    }
+                    if (vatsType != null)
+                    {
+                        var incidentMethod = vatsType.GetMethod("IsAnyIncidentActive", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                        var fastPrefix = typeof(MenuPlugin).GetMethod("VatsIsAnyIncidentActivePrefix", BindingFlags.Static | BindingFlags.NonPublic);
+                        if (incidentMethod != null && fastPrefix != null)
+                        {
+                            harmony.Patch(incidentMethod, new HarmonyLib.HarmonyMethod(fastPrefix));
+                            Logger.LogInfo("VATS oda taramasi O(1) EmergencyState kontrolune optimize edildi.");
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogWarning("FSCheat CyDecryptPostfix yamasi basarisiz: " + ex.Message);
+                    Logger.LogWarning("VATS IsAnyIncidentActive yamasi basarisiz: " + ex.Message);
                 }
                 Logger.LogInfo("Fallout Mod Menu temalari ve Harmony yamasi yuklendi.");
             }
@@ -369,6 +428,24 @@ namespace FSAutoQuest.Menu
             }
         }
 
+        private static int TryPatchPrefix(HarmonyLib.Harmony harmony, Type targetType, string targetMethodName, string prefixMethodName)
+        {
+            const BindingFlags sFlags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            var target = targetType.GetMethod(targetMethodName, sFlags);
+            var prefix = typeof(MenuPlugin).GetMethod(prefixMethodName, sFlags);
+            if (target != null && prefix != null)
+            {
+                harmony.Patch(target, new HarmonyLib.HarmonyMethod(prefix));
+                return 1;
+            }
+            return 0;
+        }
+
+        private static bool SkipVoidPatchPrefix()
+        {
+            return false;
+        }
+
         private static bool CyDecryptPostfixPrefix(ref string passPhrase)
         {
             try
@@ -379,6 +456,104 @@ namespace FSAutoQuest.Menu
                 }
             }
             catch { }
+            return false;
+        }
+
+        private static bool CyGetVectorBytesPostfixPrefix(ref byte[] __result)
+        {
+            try
+            {
+                if (_fIvBytes != null)
+                {
+                    _fIvBytes.SetValue(null, __result);
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool CyGetPassphraseBytesPostfixPrefix(ref byte[] __result)
+        {
+            try
+            {
+                if (_fKeyBytes != null)
+                {
+                    _fKeyBytes.SetValue(null, __result);
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool AddDwellerToListPrefix(ref global::Dweller __instance)
+        {
+            try
+            {
+                var list = _fFsDwellers != null ? _fFsDwellers.GetValue(null) as List<global::Dweller> : null;
+                if (list != null && __instance != null) list.Add(__instance);
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool DwellerExpCtorPrefix(global::DwellerExperience __instance)
+        {
+            try
+            {
+                var list = _fFsDwellerExps != null ? _fFsDwellerExps.GetValue(null) as List<global::DwellerExperience> : null;
+                if (list != null && __instance != null) list.Add(__instance);
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool DwellerStatsCtorPrefix(global::DwellerStats __instance)
+        {
+            try
+            {
+                var list = _fFsDwellerStats != null ? _fFsDwellerStats.GetValue(null) as List<global::DwellerStats> : null;
+                if (list != null && __instance != null) list.Add(__instance);
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool TrainingSlotGetRefPrefix(global::TrainingSlot __instance)
+        {
+            try
+            {
+                var list = _fFsTrainingSlots != null ? _fFsTrainingSlots.GetValue(null) as List<global::TrainingSlot> : null;
+                if (list != null && __instance != null) list.Add(__instance);
+            }
+            catch { }
+            return false;
+        }
+
+        private static void DwellerManagerAwakeCleanupPostfix()
+        {
+            try
+            {
+                var dwellers = _fFsDwellers != null ? _fFsDwellers.GetValue(null) as List<global::Dweller> : null;
+                if (dwellers != null) dwellers.RemoveAll(d => d == null);
+
+                var exps = _fFsDwellerExps != null ? _fFsDwellerExps.GetValue(null) as List<global::DwellerExperience> : null;
+                if (exps != null) exps.RemoveAll(e => e == null);
+
+                var stats = _fFsDwellerStats != null ? _fFsDwellerStats.GetValue(null) as List<global::DwellerStats> : null;
+                if (stats != null) stats.RemoveAll(s => s == null);
+
+                var slots = _fFsTrainingSlots != null ? _fFsTrainingSlots.GetValue(null) as List<global::TrainingSlot> : null;
+                if (slots != null) slots.RemoveAll(s => s == null);
+
+                var happy = _fFsDwellerHappiness != null ? _fFsDwellerHappiness.GetValue(null) as List<global::DwellerHappiness> : null;
+                if (happy != null) happy.RemoveAll(h => h == null);
+            }
+            catch { }
+        }
+
+        private static bool VatsIsAnyIncidentActivePrefix(ref bool __result)
+        {
+            __result = VatsController.IsVaultInEmergency();
             return false;
         }
     }

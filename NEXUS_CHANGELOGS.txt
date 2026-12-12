@@ -321,3 +321,22 @@ Fixed the FSCheat save-decryption Harmony patch parameter mismatch ('passphrase'
 - V.A.T.S. entegrasyonu: VATS.dll bağlantısı tembel ve deneme sayısı sınırlı hale getirildi, tekrarlanan FindObjectOfType taramaları kaldırıldı; zaman ölçeği sadece gerçekten değişince yazılıyor.
 - FSCheat kayıt şifre çözme Harmony yamasındaki parametre uyuşmazlığı düzeltildi ('passphrase' -> 'passPhrase'); log'daki 'Parameter not found' hatası giderildi.
 ================================================================================
+
+
+--------------------------------------------------------------------------------
+VERSION: 1.4.7
+--------------------------------------------------------------------------------
+[Nexus Kopyala-Yapıştır / English]:
+Fixed severe FPS drops (down to ~3 FPS) when loading existing/large vaults while new vaults ran smoothly.
+Silenced remaining FSCheat log spam patches (PersistenceManager.Decrypt multi-MB save dumps, StringCipher GetVectorBytes/GetPassphraseBytes 20,000+ log lines per session, and per-dweller/training-slot load logs) while preserving all FSCheat functionality.
+Added automatic cleanup of stale/destroyed Unity references in FSCheat static lists when loading or switching vaults.
+Optimized V.A.T.S. SpeedBoostPlugin.IsAnyIncidentActive via Harmony to use an O(1) Vault.EmergencyState check instead of a per-frame reflection loop across every room.
+Added a 10-second fallback retry cooldown to AutoQuestPlugin.ProcessRewardWindows so null reward window fields no longer trigger repeated full-scene FindObjectOfType scans on large vaults.
+
+[Türkçe Açıklaması]:
+- Yeni vault'lar akıcı çalışırken mevcut/büyük vault'lar yüklendiğinde FPS'in ~3 seviyesine düşmesine yol açan performans sorunu giderildi.
+- FSCheat içinde kalan tüm log spam yamaları (PersistenceManager.Decrypt megabaytlık kayıt dökümleri, oturum başına 20.000+ satır üreten StringCipher GetVectorBytes/GetPassphraseBytes logları ve sakin/eğitim odası yükleme logları) FSCheat işlevleri eksiksiz korunarak susturuldu.
+- Vault yüklenirken veya değiştirilirken FSCheat statik listelerinde biriken eski/yok edilmiş Unity referanslarının otomatik temizlenmesi eklendi.
+- V.A.T.S. SpeedBoostPlugin.IsAnyIncidentActive metodu Harmony ile her kare tüm odaları yansıma ile taramak yerine O(1) Vault.EmergencyState kontrolü kullanacak şekilde optimize edildi.
+- AutoQuestPlugin.ProcessRewardWindows içindeki yedek FindObjectOfType çağrılarına 10 saniyelik bekleme süresi eklenerek büyük vault'larda gereksiz tam sahne taramaları engellendi.
+================================================================================

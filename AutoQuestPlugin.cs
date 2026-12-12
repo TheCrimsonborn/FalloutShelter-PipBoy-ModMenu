@@ -895,6 +895,10 @@ namespace FSAutoQuest
         }
 
         private float _nextWindowCollectTime;
+        private float _nextThemeWinFindTime;
+        private float _nextRecipeWinFindTime;
+        private float _nextArrivalWinFindTime;
+        private const float FallbackFindCooldown = 10f;
 
         private void ProcessRewardWindows()
         {
@@ -914,8 +918,9 @@ namespace FSAutoQuest
                 object themeWin = vgm != null ? M(vgm, "m_themeRecipeLootWindow") : null;
                 if (themeWin == null)
                 {
-                    if (_cachedThemeWin == null)
+                    if (_cachedThemeWin == null && Time.unscaledTime >= _nextThemeWinFindTime)
                     {
+                        _nextThemeWinFindTime = Time.unscaledTime + FallbackFindCooldown;
                         var tType = FindType("ThemeRecipeLootWindow");
                         if (tType != null) _cachedThemeWin = UnityEngine.Object.FindObjectOfType(tType);
                     }
@@ -956,8 +961,9 @@ namespace FSAutoQuest
                 object recipeWin = vgm != null ? M(vgm, "m_recipeLootWindow") : null;
                 if (recipeWin == null)
                 {
-                    if (_cachedRecipeWin == null)
+                    if (_cachedRecipeWin == null && Time.unscaledTime >= _nextRecipeWinFindTime)
                     {
+                        _nextRecipeWinFindTime = Time.unscaledTime + FallbackFindCooldown;
                         var rType = FindType("RecipeLootWindow");
                         if (rType != null) _cachedRecipeWin = UnityEngine.Object.FindObjectOfType(rType);
                     }
@@ -991,8 +997,9 @@ namespace FSAutoQuest
                 object arrWin = vgm != null ? M(vgm, "m_arrivalWindow") : null;
                 if (arrWin == null)
                 {
-                    if (_cachedArrivalWin == null)
+                    if (_cachedArrivalWin == null && Time.unscaledTime >= _nextArrivalWinFindTime)
                     {
+                        _nextArrivalWinFindTime = Time.unscaledTime + FallbackFindCooldown;
                         var aType = FindType("ArrivalWindow");
                         if (aType != null) _cachedArrivalWin = UnityEngine.Object.FindObjectOfType(aType);
                     }
