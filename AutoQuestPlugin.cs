@@ -895,6 +895,7 @@ namespace FSAutoQuest
         }
 
         private float _nextWindowCollectTime;
+        private float _nextThemeCollectTime;
         private float _nextThemeWinFindTime;
         private float _nextRecipeWinFindTime;
         private float _nextArrivalWinFindTime;
@@ -943,16 +944,35 @@ namespace FSAutoQuest
 
                     if (isThemeActive)
                     {
-                        bool allRevealed = false;
-                        try { allRevealed = Truthy(Call(themeWin, "HasAllPartsRevealed")); } catch { }
+                        // Season Pass / Battle Pass ekranindan acilan tema odullerine dokunma;
+                        // aksi halde duplicate tema Caps animasyonu sonsuz donguye girer ve Close kilitlenir.
+                        bool fromBattlePass = false;
+                        try { fromBattlePass = Truthy(M(themeWin, "m_comingFromBattlePassPage")); } catch { }
 
-                        if (!allRevealed)
+                        if (!fromBattlePass)
                         {
-                            try { Call(themeWin, "Collect"); } catch { }
-                        }
-                        else
-                        {
-                            try { Call(themeWin, "Close"); } catch { }
+                            var collectBtn = M(themeWin, "m_collectButton") as UnityEngine.Component;
+                            var closeBtn = M(themeWin, "m_closeButton") as UnityEngine.Component;
+
+                            bool collectReady = collectBtn != null
+                                && collectBtn.gameObject != null
+                                && collectBtn.gameObject.activeInHierarchy
+                                && Truthy(M(collectBtn, "isEnabled"));
+
+                            bool closeReady = closeBtn != null
+                                && closeBtn.gameObject != null
+                                && closeBtn.gameObject.activeInHierarchy
+                                && Truthy(M(closeBtn, "isEnabled"));
+
+                            if (collectReady && Time.unscaledTime >= _nextThemeCollectTime)
+                            {
+                                _nextThemeCollectTime = Time.unscaledTime + 1.5f;
+                                try { Call(themeWin, "Collect"); } catch { }
+                            }
+                            else if (closeReady)
+                            {
+                                try { Call(themeWin, "Close"); } catch { }
+                            }
                         }
                     }
                 }

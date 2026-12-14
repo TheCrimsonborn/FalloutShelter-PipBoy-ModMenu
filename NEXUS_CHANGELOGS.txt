@@ -340,3 +340,20 @@ Added a 10-second fallback retry cooldown to AutoQuestPlugin.ProcessRewardWindow
 - V.A.T.S. SpeedBoostPlugin.IsAnyIncidentActive metodu Harmony ile her kare tüm odaları yansıma ile taramak yerine O(1) Vault.EmergencyState kontrolü kullanacak şekilde optimize edildi.
 - AutoQuestPlugin.ProcessRewardWindows içindeki yedek FindObjectOfType çağrılarına 10 saniyelik bekleme süresi eklenerek büyük vault'larda gereksiz tam sahne taramaları engellendi.
 ================================================================================
+
+
+--------------------------------------------------------------------------------
+VERSION: 1.4.8
+--------------------------------------------------------------------------------
+[Nexus Kopyala-Yapıştır / English]:
+Fixed HarmonyX IL Compile Error on FSCheat log-silencing patches by switching to positional [HarmonyArgument] bindings with per-patch error isolation, completely eliminating 20,000+ Vector/Passphrase/Dweller log spam lines per session (verified 8/8 patches active).
+Fixed Season Pass / Battle Pass duplicate Theme Recipe reward loop where Auto-Collect repeatedly triggered the Caps burst animation and prevented clicking CLOSE.
+Auto-Collect now skips Battle Pass theme popups and only triggers Collect/Close on quest theme popups when the corresponding button is active and enabled (with a 1.5s collect cooldown).
+Cached ProbePlugin trace file checks for 10 seconds to prevent repeated disk I/O polling.
+
+[Türkçe Açıklaması]:
+- FSCheat log susturma yamalarındaki HarmonyX IL Compile Error hatası konumsal [HarmonyArgument] bağlamaları ve yama bazlı hata yalıtımı ile düzeltildi; oturum başına 20.000+ satır Vector/Passphrase/Dweller log spam'i tamamen ortadan kaldırıldı (8/8 yama aktif).
+- Season Pass / Battle Pass ekranından alınan mükerrer Tema Tarifi ödüllerinde Caps animasyonunun sonsuz döngüye girmesi ve CLOSE butonuna tıklanamaması sorunu giderildi.
+- Otomatik Ödül Toplama artık Battle Pass tema pencerelerine dokunmuyor; görev tema pencerelerinde ise yalnızca ilgili buton aktif ve tıklanabilir olduğunda (1.5s bekleme süresiyle) işlem yapıyor.
+- ProbePlugin izleme dosyası kontrolü 10 saniye önbelleğe alınarak gereksiz disk kontrolleri önlendi.
+================================================================================

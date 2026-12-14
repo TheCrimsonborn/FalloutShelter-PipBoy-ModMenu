@@ -430,13 +430,20 @@ namespace FSAutoQuest.Menu
 
         private static int TryPatchPrefix(HarmonyLib.Harmony harmony, Type targetType, string targetMethodName, string prefixMethodName)
         {
-            const BindingFlags sFlags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-            var target = targetType.GetMethod(targetMethodName, sFlags);
-            var prefix = typeof(MenuPlugin).GetMethod(prefixMethodName, sFlags);
-            if (target != null && prefix != null)
+            try
             {
-                harmony.Patch(target, new HarmonyLib.HarmonyMethod(prefix));
-                return 1;
+                const BindingFlags sFlags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                var target = targetType.GetMethod(targetMethodName, sFlags);
+                var prefix = typeof(MenuPlugin).GetMethod(prefixMethodName, sFlags);
+                if (target != null && prefix != null)
+                {
+                    harmony.Patch(target, new HarmonyLib.HarmonyMethod(prefix));
+                    return 1;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (Log != null) Log.LogWarning("FSCheat yamasi basarisiz (" + targetMethodName + "): " + ex.Message);
             }
             return 0;
         }
@@ -446,7 +453,7 @@ namespace FSAutoQuest.Menu
             return false;
         }
 
-        private static bool CyDecryptPostfixPrefix(ref string passPhrase)
+        private static bool CyDecryptPostfixPrefix([HarmonyLib.HarmonyArgument(1)] ref string passPhrase)
         {
             try
             {
@@ -459,71 +466,71 @@ namespace FSAutoQuest.Menu
             return false;
         }
 
-        private static bool CyGetVectorBytesPostfixPrefix(ref byte[] __result)
+        private static bool CyGetVectorBytesPostfixPrefix([HarmonyLib.HarmonyArgument(0)] ref byte[] bytes)
         {
             try
             {
                 if (_fIvBytes != null)
                 {
-                    _fIvBytes.SetValue(null, __result);
+                    _fIvBytes.SetValue(null, bytes);
                 }
             }
             catch { }
             return false;
         }
 
-        private static bool CyGetPassphraseBytesPostfixPrefix(ref byte[] __result)
+        private static bool CyGetPassphraseBytesPostfixPrefix([HarmonyLib.HarmonyArgument(0)] ref byte[] bytes)
         {
             try
             {
                 if (_fKeyBytes != null)
                 {
-                    _fKeyBytes.SetValue(null, __result);
+                    _fKeyBytes.SetValue(null, bytes);
                 }
             }
             catch { }
             return false;
         }
 
-        private static bool AddDwellerToListPrefix(ref global::Dweller __instance)
+        private static bool AddDwellerToListPrefix([HarmonyLib.HarmonyArgument(0)] ref global::Dweller dweller)
         {
             try
             {
                 var list = _fFsDwellers != null ? _fFsDwellers.GetValue(null) as List<global::Dweller> : null;
-                if (list != null && __instance != null) list.Add(__instance);
+                if (list != null && dweller != null) list.Add(dweller);
             }
             catch { }
             return false;
         }
 
-        private static bool DwellerExpCtorPrefix(global::DwellerExperience __instance)
+        private static bool DwellerExpCtorPrefix([HarmonyLib.HarmonyArgument(0)] global::DwellerExperience exp)
         {
             try
             {
                 var list = _fFsDwellerExps != null ? _fFsDwellerExps.GetValue(null) as List<global::DwellerExperience> : null;
-                if (list != null && __instance != null) list.Add(__instance);
+                if (list != null && exp != null) list.Add(exp);
             }
             catch { }
             return false;
         }
 
-        private static bool DwellerStatsCtorPrefix(global::DwellerStats __instance)
+        private static bool DwellerStatsCtorPrefix([HarmonyLib.HarmonyArgument(0)] global::DwellerStats stats)
         {
             try
             {
                 var list = _fFsDwellerStats != null ? _fFsDwellerStats.GetValue(null) as List<global::DwellerStats> : null;
-                if (list != null && __instance != null) list.Add(__instance);
+                if (list != null && stats != null) list.Add(stats);
             }
             catch { }
             return false;
         }
 
-        private static bool TrainingSlotGetRefPrefix(global::TrainingSlot __instance)
+        private static bool TrainingSlotGetRefPrefix([HarmonyLib.HarmonyArgument(0)] global::TrainingSlot slot)
         {
             try
             {
                 var list = _fFsTrainingSlots != null ? _fFsTrainingSlots.GetValue(null) as List<global::TrainingSlot> : null;
-                if (list != null && __instance != null) list.Add(__instance);
+                if (list != null && slot != null) list.Add(slot);
             }
             catch { }
             return false;

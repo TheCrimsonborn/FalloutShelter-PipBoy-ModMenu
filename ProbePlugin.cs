@@ -80,7 +80,18 @@ namespace FSAutoQuest
 
         // ------------------------------------------------------------- trace
         private static string TracePath { get { return Path.Combine(Paths.BepInExRootPath, TraceFlagName); } }
-        private static bool TraceEnabled() { try { return File.Exists(TracePath); } catch { return false; } }
+        private static float _nextTraceCheckTime;
+        private static bool _cachedTraceEnabled;
+        private static bool TraceEnabled()
+        {
+            float now = Time.unscaledTime;
+            if (now >= _nextTraceCheckTime)
+            {
+                _nextTraceCheckTime = now + 10f;
+                try { _cachedTraceEnabled = File.Exists(TracePath); } catch { _cachedTraceEnabled = false; }
+            }
+            return _cachedTraceEnabled;
+        }
 
         private void ToggleTrace()
         {
@@ -88,7 +99,9 @@ namespace FSAutoQuest
             {
                 if (File.Exists(TracePath)) File.Delete(TracePath);
                 else File.WriteAllText(TracePath, "on");
-                Logger.LogInfo("Izleme: " + (File.Exists(TracePath) ? "ACIK" : "KAPALI"));
+                _cachedTraceEnabled = File.Exists(TracePath);
+                _nextTraceCheckTime = Time.unscaledTime + 10f;
+                Logger.LogInfo("Izleme: " + (_cachedTraceEnabled ? "ACIK" : "KAPALI"));
             }
             catch (Exception e) { Logger.LogError("Izleme degistirilemedi: " + e.Message); }
         }
