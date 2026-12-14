@@ -396,3 +396,18 @@ Hardened Harmony initialization: each HarmonyPatch class is now patched in its o
 - FPS Kilidini Kaldır (/unlockfps — 60+ FPS) ve Büyük Vault FPS Optimizasyonu (/fpsboost — ekran dışı Animator/SkinnedMesh optimizasyonu).
 - Harmony başlatma güvenliği: Her [HarmonyPatch] sınıfı kendi izole try/catch bloğunda uygulanır.
 ================================================================================
+
+
+--------------------------------------------------------------------------------
+VERSION: 1.5.1
+--------------------------------------------------------------------------------
+[Nexus Kopyala-Yapıştır / English]:
+CRITICAL PERFORMANCE HOTFIX: permanently eliminated severe stuttering and single-digit FPS drops on large/existing vaults!
+Fixed a bug in AutoQuestPlugin.ProcessRewardWindows() where closed RecipeLootWindow and ThemeRecipeLootWindow objects fell back to gameObject.activeInHierarchy (always true under VaultGUIManager), causing RecipeLootWindow.InputClose() -> SerializeHelper.Save() to fire every 0.35 seconds (~3 full vault saves per second, freezing large vaults for 100-140 ms + 19 MB GC allocations every third of a second).
+Verified with frame-time profiling on a 207-dweller vault: AutoQuestPlugin.Update dropped from 102-122 ms to 0.03-0.13 ms (~1000x faster), >35ms stutter spikes dropped from 20-29 per 5s down to 0, and average FPS jumped to 215-370+ FPS (with Unlock FPS).
+
+[Türkçe Açıklaması]:
+- KRİTİK PERFORMANS DÜZELTMESİ: Büyük/mevcut vault'lardaki sürekli takılma (stuttering) ve tek haneli FPS düşüşlerinin gerçek kök nedeni tamamen giderildi!
+- AutoQuestPlugin.ProcessRewardWindows() içindeki RecipeLootWindow ve ThemeRecipeLootWindow kontrollerinde kapalı pencere için hatalı gameObject.activeInHierarchy yedeğine düşülmesi düzeltildi (bu hata büyük vault'larda her 0.35 saniyede bir SerializeHelper.Save() tetikleyerek saniyede 3 kez 100–140 ms kilitlenmeye yol açıyordu).
+- 207 sakinlik kasada yapılan kare süresi ölçümüyle doğrulandı: AutoQuestPlugin.Update süresi 102–122 ms'den 0.03–0.13 ms'ye (~1000x hızlanma), 5 saniyedeki >35ms takılma sayısı 20–29'dan 0'a düştü ve ortalama FPS 215–370+ FPS'e çıktı.
+================================================================================

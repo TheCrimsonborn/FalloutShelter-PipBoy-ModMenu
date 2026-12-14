@@ -1062,11 +1062,6 @@ namespace FSAutoQuest
                     {
                         try { isThemeActive = Truthy(Call(winObj, "IsActive")); } catch { }
                     }
-                    if (!isThemeActive)
-                    {
-                        var comp = themeWin as UnityEngine.Component;
-                        if (comp != null && comp.gameObject.activeInHierarchy) isThemeActive = true;
-                    }
 
                     if (isThemeActive)
                     {
@@ -1123,11 +1118,6 @@ namespace FSAutoQuest
                     if (rWinObj != null)
                     {
                         try { isRecipeActive = Truthy(Call(rWinObj, "IsActive")); } catch { }
-                    }
-                    if (!isRecipeActive)
-                    {
-                        var comp = recipeWin as UnityEngine.Component;
-                        if (comp != null && comp.gameObject.activeInHierarchy) isRecipeActive = true;
                     }
 
                     if (isRecipeActive)
