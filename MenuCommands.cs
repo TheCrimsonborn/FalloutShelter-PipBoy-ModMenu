@@ -18,12 +18,31 @@ namespace FSAutoQuest.Menu
         private AutoQuestToggleCommand _toggle;
         private AutoReturnToggleCommand _autoReturn;
         private InstantReturnToggleCommand _instantReturn;
+        private InstantQuestTravelToggleCommand _instantQuestTravel;
+        private ReturnAllExplorersCommand _returnExplorers;
+        private AutoLootRoomToggleCommand _autoLootRoom;
+        private UnlimitedWastelandTeamsCommand _unlimitedTeams;
         private MaxLevelDwellersCommand _maxLevel;
+        private AutoEquipBestGearCommand _autoEquip;
+        private AutoEquipBestPetsCommand _autoEquipPets;
+        private SellCommonRareGearCommand _sellCommonRare;
+        private UnlimitedWastelandCarryCommand _unlimitedCarry;
+        private InstantBarberAndCraftCommand _instantBarberCraft;
+        private UnlockFpsToggleCommand _unlockFps;
+        private VaultPerformanceBoostCommand _fpsBoost;
         private LanguageToggleCommand _langToggle;
         private BypassQuestRequirementsCommand _bypassQuestReqs;
         private AutoKillEnemiesToggleCommand _autoKill;
         private AutoCollectRewardsToggleCommand _autoCollect;
         private FreeShopToggleCommand _freeShop;
+        private OpenAllLunchboxesCommand _openAllLunchboxes;
+        private OpenAllPetCarriersCommand _openAllPetCarriers;
+        private OpenAllMrHandyBoxesCommand _openAllMrHandy;
+        private OpenAllBoxesCommand _openAllBoxes;
+        private VaultAutoCollectToggleCommand _vaultAutoCollect;
+        private UnlimitedRobotsPerFloorCommand _unlimitedRobots;
+        private FreeAutoReviveToggleCommand _freeAutoRevive;
+        private UnlimitedRoomCapacityCommand _unlimitedRoomCap;
         private VatsToggleBoostCommand _vatsBoost;
         private VatsToggleWarpCommand _vatsWarp;
         private VatsSetMultiplierCommand _vatsMult;
@@ -56,6 +75,153 @@ namespace FSAutoQuest.Menu
         internal static bool IsTurkish = true;
         internal static int LanguageVersion = 0;
         internal static BepInEx.Configuration.ConfigEntry<bool> CfgLanguageIsTurkish;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgUnlimitedRobotsPerFloor;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgUnlimitedWastelandTeams;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgVaultAutoCollect;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgFreeAutoRevive;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgUnlimitedRoomCapacity;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgUnlimitedWastelandCarry;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgInstantBarberAndCraft;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgUnlockFps;
+        internal static BepInEx.Configuration.ConfigEntry<bool> CfgVaultFpsBoost;
+        internal static bool IsVaultFpsBoostEnabled
+        {
+            get { return CfgVaultFpsBoost != null && CfgVaultFpsBoost.Value; }
+            set
+            {
+                if (CfgVaultFpsBoost != null)
+                {
+                    CfgVaultFpsBoost.Value = value;
+                    VaultPerformanceBoostController.ApplyGlobalQuality(value);
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsUnlockFpsEnabled
+        {
+            get { return CfgUnlockFps != null && CfgUnlockFps.Value; }
+            set
+            {
+                if (CfgUnlockFps != null)
+                {
+                    CfgUnlockFps.Value = value;
+                    UnlockFpsPatch.ApplyNow(value);
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsInstantBarberAndCraftEnabled
+        {
+            get { return CfgInstantBarberAndCraft != null && CfgInstantBarberAndCraft.Value; }
+            set
+            {
+                if (CfgInstantBarberAndCraft != null)
+                {
+                    CfgInstantBarberAndCraft.Value = value;
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsUnlimitedWastelandCarryEnabled
+        {
+            get { return CfgUnlimitedWastelandCarry != null && CfgUnlimitedWastelandCarry.Value; }
+            set
+            {
+                if (CfgUnlimitedWastelandCarry != null)
+                {
+                    CfgUnlimitedWastelandCarry.Value = value;
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsUnlimitedRoomCapacityEnabled
+        {
+            get { return CfgUnlimitedRoomCapacity != null && CfgUnlimitedRoomCapacity.Value; }
+            set
+            {
+                if (CfgUnlimitedRoomCapacity != null)
+                {
+                    CfgUnlimitedRoomCapacity.Value = value;
+                    if (!value) UnlimitedRoomCapacityPatch.RestoreOriginalCaps();
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsFreeAutoReviveEnabled
+        {
+            get { return CfgFreeAutoRevive != null && CfgFreeAutoRevive.Value; }
+            set
+            {
+                if (CfgFreeAutoRevive != null)
+                {
+                    CfgFreeAutoRevive.Value = value;
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsVaultAutoCollectEnabled
+        {
+            get { return CfgVaultAutoCollect != null && CfgVaultAutoCollect.Value; }
+            set
+            {
+                if (CfgVaultAutoCollect != null)
+                {
+                    CfgVaultAutoCollect.Value = value;
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsUnlimitedWastelandTeamsEnabled
+        {
+            get { return CfgUnlimitedWastelandTeams != null && CfgUnlimitedWastelandTeams.Value; }
+            set
+            {
+                if (CfgUnlimitedWastelandTeams != null)
+                {
+                    CfgUnlimitedWastelandTeams.Value = value;
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
+        internal static bool IsUnlimitedRobotsPerFloorEnabled
+        {
+            get { return CfgUnlimitedRobotsPerFloor != null && CfgUnlimitedRobotsPerFloor.Value; }
+            set
+            {
+                if (CfgUnlimitedRobotsPerFloor != null)
+                {
+                    CfgUnlimitedRobotsPerFloor.Value = value;
+                    if (Instance != null && Instance.Config != null)
+                    {
+                        try { Instance.Config.Save(); } catch { }
+                    }
+                }
+            }
+        }
         internal static MenuPlugin Instance;
         internal static BepInEx.Logging.ManualLogSource Log;
         private static FieldInfo _fPersist = null;
@@ -87,13 +253,38 @@ namespace FSAutoQuest.Menu
             {
                 CfgLanguageIsTurkish = Config.Bind("Genel", "DilTurkce", true, "Mod menusu dili Turkce mi?");
                 IsTurkish = CfgLanguageIsTurkish.Value;
+                CfgUnlimitedRobotsPerFloor = Config.Bind("Genel", "SinirsizKatRobotu", false, "Her kata sadece 1 robot (Mr. Handy, Victor, Curie) sinirini kaldirir.");
+                CfgUnlimitedWastelandTeams = Config.Bind("Genel", "SinirsizGorevVeKasif", false, "Ayni anda gonderilebilecek 3 gorev ekibi, 25 Corak Arazi kasifi ve 5 Mr. Handy sinirini kaldirir.");
+                CfgVaultAutoCollect = Config.Bind("Genel", "VaultOtoToplama", false, "Tum Vault'taki hazir kaynak, egitim (SPECIAL), uretim (Crafting) ve sakin Level-Up ikonlarini otomatik toplar.");
+                CfgFreeAutoRevive = Config.Bind("Genel", "UcretsizCanlandirmaVeRobotTamir", false, "Sakin canlandirma ve robot tamirini 0 Caps yapar; Vault'ta patlayan Mr. Handy/Victor/Curie robotlarini otomatik tamir eder.");
+                CfgUnlimitedRoomCapacity = Config.Bind("Genel", "OdaBasinaSinirsizSakin", false, "Odalarin 2/4/6 sakin sinirini 30'a cikarir (egitim odalari ve Vault Kapisi savunmasi dahil).");
+                CfgUnlimitedWastelandCarry = Config.Bind("Genel", "SinirsizCorakAraziCanta", false, "Corak Arazi kasiflerinin 100 esya ve Mr. Handy 5000 Caps sinirini kaldirir.");
+                CfgInstantBarberAndCraft = Config.Bind("Genel", "AnindaBerberVeUretim", false, "Berber (Barber Shop) degisimlerini ve Tema/Silah/Kiyafet Atolyesi uretimlerini beklemeden aninda bitirir.");
+                CfgUnlockFps = Config.Bind("Genel", "FpsKilidiniKaldir", false, "Oyunun 60 FPS sinirini kaldirir (Application.targetFrameRate = -1, vSyncCount = 0).");
+                if (CfgUnlockFps.Value) UnlockFpsPatch.ApplyNow(true);
+                CfgVaultFpsBoost = Config.Bind("Genel", "BuyukVaultFpsOptimizasyonu", false, "Ekran disindaki sakinlerin/robotlarin Animator ve SkinnedMesh hesaplamalarini durdurarak buyuk Vault'larda FPS'i artirir.");
+                if (CfgVaultFpsBoost.Value) VaultPerformanceBoostController.ApplyGlobalQuality(true);
             }
             catch { }
             try
             {
                 FalloutThemeManager.Initialize(Paths.ConfigPath);
                 var harmony = new HarmonyLib.Harmony("com.halil.fsautoquest.theme");
-                harmony.PatchAll(typeof(MenuPlugin).Assembly);
+                // Her HarmonyPatch sinifini ayri try/catch icinde uygula ki tek bir hata tema veya diger yamalari bozmasin
+                foreach (var t in typeof(MenuPlugin).Assembly.GetTypes())
+                {
+                    if (t.GetCustomAttributes(typeof(HarmonyLib.HarmonyPatch), false).Length > 0)
+                    {
+                        try
+                        {
+                            harmony.CreateClassProcessor(t).Patch();
+                        }
+                        catch (Exception pex)
+                        {
+                            Logger.LogWarning("Harmony yama sinifi basarisiz (" + t.Name + "): " + pex.Message);
+                        }
+                    }
+                }
                 try
                 {
                     var patchesType = Type.GetType("FSCheat.Patches, FSCheat");
@@ -175,12 +366,31 @@ namespace FSAutoQuest.Menu
             _toggle = new AutoQuestToggleCommand();
             _autoReturn = new AutoReturnToggleCommand();
             _instantReturn = new InstantReturnToggleCommand();
+            _instantQuestTravel = new InstantQuestTravelToggleCommand();
+            _returnExplorers = new ReturnAllExplorersCommand();
+            _autoLootRoom = new AutoLootRoomToggleCommand();
+            _unlimitedTeams = new UnlimitedWastelandTeamsCommand();
             _maxLevel = new MaxLevelDwellersCommand();
+            _autoEquip = new AutoEquipBestGearCommand();
+            _autoEquipPets = new AutoEquipBestPetsCommand();
+            _sellCommonRare = new SellCommonRareGearCommand();
+            _unlimitedCarry = new UnlimitedWastelandCarryCommand();
+            _instantBarberCraft = new InstantBarberAndCraftCommand();
+            _unlockFps = new UnlockFpsToggleCommand();
+            _fpsBoost = new VaultPerformanceBoostCommand();
             _langToggle = new LanguageToggleCommand();
             _bypassQuestReqs = new BypassQuestRequirementsCommand();
             _autoKill = new AutoKillEnemiesToggleCommand();
             _autoCollect = new AutoCollectRewardsToggleCommand();
             _freeShop = new FreeShopToggleCommand();
+            _openAllLunchboxes = new OpenAllLunchboxesCommand();
+            _openAllPetCarriers = new OpenAllPetCarriersCommand();
+            _openAllMrHandy = new OpenAllMrHandyBoxesCommand();
+            _openAllBoxes = new OpenAllBoxesCommand();
+            _vaultAutoCollect = new VaultAutoCollectToggleCommand();
+            _unlimitedRobots = new UnlimitedRobotsPerFloorCommand();
+            _freeAutoRevive = new FreeAutoReviveToggleCommand();
+            _unlimitedRoomCap = new UnlimitedRoomCapacityCommand();
             try
             {
                 VatsController.Initialize(Config);
@@ -227,6 +437,11 @@ namespace FSAutoQuest.Menu
         {
             try { VatsController.TickUpdate(); } catch { }
             try { EventManagerController.TickUpdate(); } catch { }
+            try { LunchboxBulkOpener.TickUpdate(); } catch { }
+            try { VaultAutoCollector.TickUpdate(); } catch { }
+            try { FreeReviveAndAutoRepairPatch.TickAutoRepairRobots(); } catch { }
+            try { InstantBarberAndCraftController.TickUpdate(); } catch { }
+            try { VaultPerformanceBoostController.TickUpdate(); } catch { }
             if (_registered && _translated) return;
             if (Time.unscaledTime < _nextTry) return;
             _nextTry = Time.unscaledTime + 1f;
@@ -254,12 +469,31 @@ namespace FSAutoQuest.Menu
                     menu.RegisterCommand(_toggle);
                     menu.RegisterCommand(_autoReturn);
                     menu.RegisterCommand(_instantReturn);
+                    if (_instantQuestTravel != null) menu.RegisterCommand(_instantQuestTravel);
+                    if (_returnExplorers != null) menu.RegisterCommand(_returnExplorers);
+                    if (_autoLootRoom != null) menu.RegisterCommand(_autoLootRoom);
+                    if (_unlimitedTeams != null) menu.RegisterCommand(_unlimitedTeams);
                     menu.RegisterCommand(_maxLevel);
+                    if (_autoEquip != null) menu.RegisterCommand(_autoEquip);
+                    if (_autoEquipPets != null) menu.RegisterCommand(_autoEquipPets);
+                    if (_sellCommonRare != null) menu.RegisterCommand(_sellCommonRare);
+                    if (_unlimitedCarry != null) menu.RegisterCommand(_unlimitedCarry);
+                    if (_instantBarberCraft != null) menu.RegisterCommand(_instantBarberCraft);
+                    if (_unlockFps != null) menu.RegisterCommand(_unlockFps);
+                    if (_fpsBoost != null) menu.RegisterCommand(_fpsBoost);
                     menu.RegisterCommand(_langToggle);
                     menu.RegisterCommand(_bypassQuestReqs);
                     if (_autoKill != null) menu.RegisterCommand(_autoKill);
                     if (_autoCollect != null) menu.RegisterCommand(_autoCollect);
                     if (_freeShop != null) menu.RegisterCommand(_freeShop);
+                    if (_openAllLunchboxes != null) menu.RegisterCommand(_openAllLunchboxes);
+                    if (_openAllPetCarriers != null) menu.RegisterCommand(_openAllPetCarriers);
+                    if (_openAllMrHandy != null) menu.RegisterCommand(_openAllMrHandy);
+                    if (_openAllBoxes != null) menu.RegisterCommand(_openAllBoxes);
+                    if (_vaultAutoCollect != null) menu.RegisterCommand(_vaultAutoCollect);
+                    if (_unlimitedRobots != null) menu.RegisterCommand(_unlimitedRobots);
+                    if (_freeAutoRevive != null) menu.RegisterCommand(_freeAutoRevive);
+                    if (_unlimitedRoomCap != null) menu.RegisterCommand(_unlimitedRoomCap);
                     if (_vatsBoost != null) menu.RegisterCommand(_vatsBoost);
                     if (_vatsWarp != null) menu.RegisterCommand(_vatsWarp);
                     if (_vatsMult != null) menu.RegisterCommand(_vatsMult);
@@ -1016,7 +1250,1002 @@ namespace FSAutoQuest.Menu
         }
     }
 
-    /// <summary>Sakinleri tek tek max seviyeye cikarir (takilma yapmadan).</summary>
+    /// <summary>
+    /// Koleksiyondaki tum Vault-Tec Lunchbox (Regular) kutularini kasa donmadan, kare basina 4 kutu
+    /// olacak sekilde oyunun kendi odul hattiyla (GenerateCards -> PrepareResults -> OnCardCollected) acar.
+    /// </summary>
+    internal static class LunchboxBulkOpener
+    {
+        private static readonly PropertyInfo _pAreCardsBeingOpened =
+            typeof(global::LunchBoxCollectedWindow).GetProperty("AreCardsBeingOpened", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly Queue<global::LunchBox> _queue = new Queue<global::LunchBox>();
+        private static int _openedBoxes;
+        private static int _collectedCards;
+        private static bool _running;
+        private static string _activeLabelTr = "Vault-Tec Lunchbox";
+        private static string _activeLabelEn = "Vault-Tec Lunchbox(es)";
+        private const int BoxesPerFrame = 4;
+
+        private static void Notify(string msg)
+        {
+            try
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogInfo("[LunchboxOpener] " + msg);
+                var menu = global::CTDynamicModMenu.CTDynamicModMenu.Instance;
+                if (menu != null) menu.DisplayMessage(msg);
+            }
+            catch { }
+        }
+
+        public static void StartOpenAllRegular()
+        {
+            StartOpen(global::ELunchBoxType.Regular, "Vault-Tec Lunchbox", "Vault-Tec Lunchbox(es)");
+        }
+
+        public static void StartOpenAllPetCarriers()
+        {
+            StartOpen(global::ELunchBoxType.PetCarrier, "Pet Carrier", "Pet Carrier(s)");
+        }
+
+        public static void StartOpenAllMrHandy()
+        {
+            StartOpen(global::ELunchBoxType.MrHandy, "Mr. Handy", "Mr. Handy Box(es)");
+        }
+
+        public static void StartOpenAllBoxes()
+        {
+            StartOpen(null, "kutu (Tumu)", "box(es) (All Types)");
+        }
+
+        private static void StartOpen(global::ELunchBoxType? filterType, string labelTr, string labelEn)
+        {
+            if (_running && _queue.Count > 0)
+            {
+                Notify(MenuPlugin.IsTurkish
+                    ? "Kutu acma islemi zaten devam ediyor (" + _queue.Count + " kaldi)..."
+                    : "Box opening is already in progress (" + _queue.Count + " left)...");
+                return;
+            }
+
+            if (!global::MonoSingleton<global::Vault>.IsInstanceValid || global::MonoSingleton<global::Vault>.Instance == null)
+            {
+                Notify(MenuPlugin.IsTurkish
+                    ? "Sadece Vault (kasa) ekranindayken kullanilabilir."
+                    : "Can only be used while inside your Vault.");
+                return;
+            }
+
+            // Kart acma animasyonu devam ediyorsa yarida kesme
+            if (global::MonoSingleton<global::VaultGUIManager>.IsInstanceValid)
+            {
+                var gui = global::MonoSingleton<global::VaultGUIManager>.Instance;
+                if (gui != null && gui.m_LunchBoxCollectedWindow != null)
+                {
+                    var win = gui.m_LunchBoxCollectedWindow;
+                    bool cardsOpening = false;
+                    try
+                    {
+                        if (_pAreCardsBeingOpened != null)
+                            cardsOpening = (bool)_pAreCardsBeingOpened.GetValue(win, null);
+                    }
+                    catch { }
+                    if (cardsOpening)
+                    {
+                        Notify(MenuPlugin.IsTurkish
+                            ? "Once ekrandaki acik kartlari toplayin."
+                            : "Finish collecting the currently open cards first.");
+                        return;
+                    }
+                    if (win.IsBeingShown)
+                    {
+                        try { win.Close(); } catch { }
+                    }
+                }
+            }
+
+            var vault = global::MonoSingleton<global::Vault>.Instance;
+            var boxes = vault.LocalLunchBoxes;
+            if (boxes == null || boxes.Count == 0)
+            {
+                Notify(MenuPlugin.IsTurkish
+                    ? "Acilacak " + labelTr + " bulunamadi."
+                    : "No " + labelEn + " found to open.");
+                return;
+            }
+
+            _queue.Clear();
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                var b = boxes[i];
+                if (b != null && (!filterType.HasValue || b.LunchBoxType == filterType.Value))
+                {
+                    _queue.Enqueue(b);
+                }
+            }
+
+            if (_queue.Count == 0)
+            {
+                Notify(MenuPlugin.IsTurkish
+                    ? "Acilacak " + labelTr + " bulunamadi."
+                    : "No " + labelEn + " found to open.");
+                return;
+            }
+
+            _openedBoxes = 0;
+            _collectedCards = 0;
+            _activeLabelTr = labelTr;
+            _activeLabelEn = labelEn;
+            _running = true;
+
+            Notify(MenuPlugin.IsTurkish
+                ? _queue.Count + " adet " + labelTr + " aciliyor..."
+                : "Opening " + _queue.Count + " " + labelEn + "...");
+        }
+
+        public static void TickUpdate()
+        {
+            if (!_running) return;
+
+            if (!global::MonoSingleton<global::Vault>.IsInstanceValid || global::MonoSingleton<global::Vault>.Instance == null)
+            {
+                _queue.Clear();
+                _running = false;
+                return;
+            }
+
+            var vault = global::MonoSingleton<global::Vault>.Instance;
+            var localBoxes = vault.LocalLunchBoxes;
+            int processed = 0;
+
+            while (_queue.Count > 0 && processed < BoxesPerFrame)
+            {
+                var box = _queue.Dequeue();
+                if (box == null || localBoxes == null || !localBoxes.Contains(box)) continue;
+
+                try
+                {
+                    box.GenerateCards();
+                    vault.RemoveLunchBox(box);
+
+                    var cards = box.Cards;
+                    if (cards != null)
+                    {
+                        for (int c = 0; c < cards.Count; c++)
+                        {
+                            var card = cards[c];
+                            if (card == null) continue;
+                            try
+                            {
+                                card.PrepareResults(box.LunchBoxType);
+                                card.OnCardCollected();
+                                _collectedCards++;
+                            }
+                            catch (Exception cex)
+                            {
+                                if (MenuPlugin.Log != null)
+                                    MenuPlugin.Log.LogWarning("[LunchboxOpener] Kart toplama hatasi: " + cex.Message);
+                            }
+                        }
+                    }
+
+                    _openedBoxes++;
+                    processed++;
+                }
+                catch (Exception ex)
+                {
+                    if (MenuPlugin.Log != null)
+                        MenuPlugin.Log.LogWarning("[LunchboxOpener] Kutu acma hatasi: " + ex.Message);
+                }
+            }
+
+            if (_queue.Count == 0)
+            {
+                _running = false;
+                try
+                {
+                    if (global::MonoSingleton<global::VaultGUIManager>.IsInstanceValid)
+                    {
+                        var gui = global::MonoSingleton<global::VaultGUIManager>.Instance;
+                        if (gui != null && gui.m_VaultHUD != null)
+                        {
+                            gui.m_VaultHUD.UpdateLunchBoxCollectionButton();
+                        }
+                    }
+                }
+                catch { }
+
+                try
+                {
+                    if (global::MonoSingleton<global::TutorialManager>.IsInstanceValid)
+                    {
+                        global::MonoSingleton<global::TutorialManager>.Instance.OnLunchBoxOpened();
+                    }
+                }
+                catch { }
+
+                try
+                {
+                    global::SerializeHelper.Save(false, true);
+                }
+                catch { }
+
+                Notify(MenuPlugin.IsTurkish
+                    ? _openedBoxes + " " + _activeLabelTr + " acildi! (" + _collectedCards + " kart kasaya eklendi)"
+                    : "Opened " + _openedBoxes + " " + _activeLabelEn + "! (" + _collectedCards + " cards collected)");
+            }
+        }
+    }
+
+    internal class OpenAllLunchboxesCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Tum Vault-Tec Lunchboxlari Ac" : "Open All Vault-Tec Lunchboxes"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Koleksiyondaki tum Vault-Tec Lunchbox kutularini tek seferde, donma olmadan acar ve tum odulleri (sakin, silah, kiyafet, kaynak, kapak) kasaya ekler."
+                    : "Opens all Vault-Tec Lunchboxes in your Collection at once without freezing and adds every reward (dwellers, weapons, outfits, resources, caps) to your vault.";
+            }
+        }
+        public override string Format { get { return "/openlunchboxes"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Kaynaklar" : "Resources"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override void Execute(CommandInput message)
+        {
+            LunchboxBulkOpener.StartOpenAllRegular();
+        }
+    }
+
+    internal class OpenAllPetCarriersCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Tum Pet Carrier Kutularini Ac" : "Open All Pet Carriers"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Koleksiyondaki tum Pet Carrier kutularini tek seferde, donma olmadan acar ve evcil hayvanlari envantere ekler."
+                    : "Opens all Pet Carriers in your Collection at once without freezing and adds every pet to your inventory.";
+            }
+        }
+        public override string Format { get { return "/openpetcarriers"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Kaynaklar" : "Resources"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override void Execute(CommandInput message)
+        {
+            LunchboxBulkOpener.StartOpenAllPetCarriers();
+        }
+    }
+
+    internal class OpenAllMrHandyBoxesCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Tum Mr. Handy Kutularini Ac" : "Open All Mr. Handy Boxes"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Koleksiyondaki tum Mr. Handy kutularini tek seferde, donma olmadan acar."
+                    : "Opens all Mr. Handy boxes in your Collection at once without freezing.";
+            }
+        }
+        public override string Format { get { return "/openmrhandy"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Kaynaklar" : "Resources"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override void Execute(CommandInput message)
+        {
+            LunchboxBulkOpener.StartOpenAllMrHandy();
+        }
+    }
+
+    internal class OpenAllBoxesCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Tum Kutulari Tek Seferde Ac" : "Open All Boxes (Every Type)"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Koleksiyondaki TUM kutulari (Lunchbox, Pet Carrier, Mr. Handy, Starter Pack, Victor/Curie vb.) tek seferde, donma olmadan acar."
+                    : "Opens EVERY box in your Collection (Lunchboxes, Pet Carriers, Mr. Handy, Starter Packs, Victor/Curie, etc.) at once without freezing.";
+            }
+        }
+        public override string Format { get { return "/openallboxes"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Kaynaklar" : "Resources"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override void Execute(CommandInput message)
+        {
+            LunchboxBulkOpener.StartOpenAllBoxes();
+        }
+    }
+
+    /// <summary>
+    /// Tum Vault'taki hazir kaynak (ProductionRoom), uretim (CraftingRoom), egitim (TrainingRoom)
+    /// ve sakin seviye atlama (DwellerExperience.LevelUP) ikonlarini saniyede 1 kez otomatik toplar.
+    /// </summary>
+    internal static class VaultAutoCollector
+    {
+        private static float _nextCollectTime;
+        private static readonly FieldInfo _fTrainingSlots =
+            typeof(global::TrainingRoom).GetField("m_slots", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly MethodInfo _mTrainingIconCb =
+            typeof(global::TrainingSlot).GetMethod("IconPanelCallBack", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+        public static void TickUpdate()
+        {
+            if (!MenuPlugin.IsVaultAutoCollectEnabled) return;
+            if (Time.timeScale <= 0f) return;
+            float now = Time.unscaledTime;
+            if (now < _nextCollectTime) return;
+            _nextCollectTime = now + 1.0f;
+
+            // Sadece Vault sahnesinde calis (gorev sahnesinde calisma)
+            if (global::MonoSingleton<global::QuestScene>.IsInstanceValid) return;
+            if (!global::MonoSingleton<global::Vault>.IsInstanceValid) return;
+            var vault = global::MonoSingleton<global::Vault>.Instance;
+            if (vault == null) return;
+
+            // 1. Odalar: Kaynak, Crafting ve SPECIAL Egitim
+            var rooms = vault.Rooms;
+            if (rooms != null)
+            {
+                for (int i = 0; i < rooms.Count; i++)
+                {
+                    var room = rooms[i];
+                    if (room == null) continue;
+
+                    var prod = room as global::ProductionRoom;
+                    if (prod != null)
+                    {
+                        try
+                        {
+                            if (prod.CanResourcesBeCollected())
+                            {
+                                prod.CollectResources();
+                            }
+                        }
+                        catch { }
+                        continue;
+                    }
+
+                    var craft = room as global::CraftingRoom;
+                    if (craft != null)
+                    {
+                        try
+                        {
+                            if (craft.IsWorkCompleted())
+                            {
+                                craft.CollectCraftingItem();
+                            }
+                        }
+                        catch { }
+                        continue;
+                    }
+
+                    var train = room as global::TrainingRoom;
+                    if (train != null)
+                    {
+                        try
+                        {
+                            if (train.NeedsLevelUp && _fTrainingSlots != null && _mTrainingIconCb != null)
+                            {
+                                var slots = _fTrainingSlots.GetValue(train) as System.Collections.IList;
+                                if (slots != null)
+                                {
+                                    for (int s = 0; s < slots.Count; s++)
+                                    {
+                                        var slot = slots[s] as global::TrainingSlot;
+                                        if (slot != null && slot.NeedsLevelUp)
+                                        {
+                                            _mTrainingIconCb.Invoke(slot, null);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+
+            // 2. Sakinler: Bekleyen yesil Level-Up oklarini otomatik topla
+            var dwellers = vault.Dwellers;
+            if (dwellers != null)
+            {
+                for (int i = 0; i < dwellers.Count; i++)
+                {
+                    var d = dwellers[i];
+                    if (d == null) continue;
+                    try
+                    {
+                        if (d.Health != null && d.Health.PermaDeath) continue;
+                        var exp = d.Experience;
+                        if (exp != null && exp.NeedsLevelUp)
+                        {
+                            exp.LevelUP();
+                            try { d.RemoveIconPanel(global::EDwellerIconPanelType.LevelUp); } catch { }
+                        }
+                    }
+                    catch { }
+                }
+            }
+        }
+    }
+
+    internal class VaultAutoCollectToggleCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Tum Vault Oto-Toplama & Seviye" : "Vault-Wide Auto-Collect & Level-Up"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Tum Vault'taki hazir kaynak (guc, su, yemek, stimpak, radaway), SPECIAL egitim, Crafting uretim ve sakinlerin uzerindeki yesil Level-Up oklarini otomatik toplar."
+                    : "Automatically collects ready resources, completed SPECIAL training, finished Crafting items, and green dweller Level-Up arrows across the entire Vault.";
+            }
+        }
+        public override string Format { get { return "/vaultautocollect"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Kaynaklar" : "Resources"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsVaultAutoCollectEnabled; }
+            set { MenuPlugin.IsVaultAutoCollectEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(global::DwellerParameters), "get_MaxMrHandyPerSector")]
+    internal static class UnlimitedRobotsPerFloorPatch
+    {
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix(ref int __result)
+        {
+            if (MenuPlugin.IsUnlimitedRobotsPerFloorEnabled)
+            {
+                __result = 999;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    internal class UnlimitedRobotsPerFloorCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Kat Basina Sinirsiz Robot" : "Unlimited Robots Per Floor"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Her kata sadece 1 robot (Mr. Handy, Victor, Curie vb.) atama sinirini kaldirir. Ayni kata istediginiz kadar robot yerlestirebilirsiniz."
+                    : "Removes the 'Only 1 Robot Per Floor' limit. Allows assigning unlimited robots (Mr. Handy, Victor, Curie, etc.) to the same floor.";
+            }
+        }
+        public override string Format { get { return "/unlimitedrobots"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Sakinler" : "Dwellers"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsUnlimitedRobotsPerFloorEnabled; }
+            set { MenuPlugin.IsUnlimitedRobotsPerFloorEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch]
+    internal static class FreeReviveAndAutoRepairPatch
+    {
+        private static float _nextRepairCheckTime;
+
+        [HarmonyLib.HarmonyPatch(typeof(global::DwellerParameters), "GetReviveTotalCostInVault")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_VaultCost(ref int __result)
+        {
+            if (MenuPlugin.IsFreeAutoReviveEnabled) { __result = 0; return false; }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::DwellerParameters), "GetReviveTotalCostInWasteland")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_WastelandCost(ref int __result)
+        {
+            if (MenuPlugin.IsFreeAutoReviveEnabled) { __result = 0; return false; }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::DwellerParameters), "GetReviveTotalCostInQuest")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_QuestCost(ref int __result)
+        {
+            if (MenuPlugin.IsFreeAutoReviveEnabled) { __result = 0; return false; }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::DwellerParameters), "get_MrHandyReviveCost")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_MrHandyCost(ref int __result)
+        {
+            if (MenuPlugin.IsFreeAutoReviveEnabled) { __result = 0; return false; }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::DwellerParameters), "get_VictorReviveCost")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_VictorCost(ref int __result)
+        {
+            if (MenuPlugin.IsFreeAutoReviveEnabled) { __result = 0; return false; }
+            return true;
+        }
+
+        public static void TickAutoRepairRobots()
+        {
+            if (!MenuPlugin.IsFreeAutoReviveEnabled) return;
+            if (Time.timeScale <= 0f) return;
+            float now = Time.unscaledTime;
+            if (now < _nextRepairCheckTime) return;
+            _nextRepairCheckTime = now + 1.5f;
+
+            if (global::MonoSingleton<global::QuestScene>.IsInstanceValid) return;
+            if (!global::MonoSingleton<global::Vault>.IsInstanceValid) return;
+            var vault = global::MonoSingleton<global::Vault>.Instance;
+            if (vault == null || vault.Rooms == null) return;
+
+            var rooms = vault.Rooms;
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                var room = rooms[i];
+                if (room == null) continue;
+                var helpers = room.VaultHelperList;
+                if (helpers == null || helpers.Count == 0) continue;
+
+                for (int h = 0; h < helpers.Count; h++)
+                {
+                    var helper = helpers[h];
+                    if (helper == null) continue;
+                    try
+                    {
+                        if (helper.Death)
+                        {
+                            helper.ReviveActual(false);
+                        }
+                    }
+                    catch { }
+                }
+            }
+        }
+    }
+
+    internal class FreeAutoReviveToggleCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Ucretsiz Canlandirma & Oto Robot Tamir" : "Free Revive & Auto-Repair Robots"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Tum sakin canlandirma ve robot tamir ucretlerini 0 Caps yapar; baskinlarda patlayan Mr. Handy, Victor ve Curie robotlarini aninda otomatik tamir eder."
+                    : "Makes all dweller revives and robot repairs cost 0 Caps, and automatically repairs destroyed Mr. Handy, Victor, and Curie robots in your Vault.";
+            }
+        }
+        public override string Format { get { return "/freerevive"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Sakinler" : "Dwellers"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsFreeAutoReviveEnabled; }
+            set { MenuPlugin.IsFreeAutoReviveEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch]
+    internal static class UnlimitedRoomCapacityPatch
+    {
+        private const int ExpandedRoomCap = 30;
+        private static readonly Dictionary<global::RoomLevel, int> _origCaps = new Dictionary<global::RoomLevel, int>();
+        private static int _rrIndex = 0;
+
+        private static void EnsureExpanded(global::Room room)
+        {
+            if (!MenuPlugin.IsUnlimitedRoomCapacityEnabled || room == null) return;
+            var lvl = room.CurrentLevelStats;
+            if (lvl == null) return;
+            if (lvl.m_maxDwellerCount <= 0) return; // Asansor / Overseer gibi sakin almayan odalari koru
+            if (lvl.m_maxDwellerCount < ExpandedRoomCap)
+            {
+                if (!_origCaps.ContainsKey(lvl))
+                    _origCaps[lvl] = lvl.m_maxDwellerCount;
+                lvl.m_maxDwellerCount = ExpandedRoomCap;
+            }
+        }
+
+        public static void RestoreOriginalCaps()
+        {
+            foreach (var kv in _origCaps)
+            {
+                if (kv.Key != null) kv.Key.m_maxDwellerCount = kv.Value;
+            }
+            _origCaps.Clear();
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::Room), "CanAddDweller")]
+        [HarmonyLib.HarmonyPrefix]
+        private static void Prefix_CanAddDweller(global::Room __instance)
+        {
+            EnsureExpanded(__instance);
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::Room), "AssignDweller")]
+        [HarmonyLib.HarmonyPrefix]
+        private static void Prefix_AssignDweller(global::Room __instance)
+        {
+            EnsureExpanded(__instance);
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::Room), "IsAcceptingDweller")]
+        [HarmonyLib.HarmonyPrefix]
+        private static void Prefix_IsAcceptingDweller(global::Room __instance)
+        {
+            EnsureExpanded(__instance);
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::Room), "AssignToRoomAndSendToNode")]
+        [HarmonyLib.HarmonyPrefix]
+        private static void Prefix_AssignToRoomAndSendToNode(global::Room __instance)
+        {
+            EnsureExpanded(__instance);
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::RoomDwellerPositionPack), "GetFirstAvailablePoint")]
+        [HarmonyLib.HarmonyPostfix]
+        private static void Postfix_GetFirstAvailablePoint(global::RoomDwellerPositionPack __instance, ref global::RoomDwellerPosition __result)
+        {
+            if (!MenuPlugin.IsUnlimitedRoomCapacityEnabled || __result != null || __instance == null) return;
+            var list = __instance.m_dwellerPositions;
+            if (list == null || list.Count == 0) return;
+            for (int tries = 0; tries < list.Count; tries++)
+            {
+                int idx = (_rrIndex++) % list.Count;
+                if (idx < 0) idx = 0;
+                var pos = list[idx];
+                if (pos != null)
+                {
+                    __result = pos;
+                    return;
+                }
+            }
+        }
+    }
+
+    internal class UnlimitedRoomCapacityCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Oda Basina Sinirsiz Sakin" : "Unlimited Dwellers Per Room"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Odalardaki maksimum 2/4/6 sakin sinirini 30'a cikarir. Egitim odalari ve Vault Kapisi savunmasi dahil istediginiz odaya daha fazla sakin koyabilirsiniz."
+                    : "Raises the per-room dweller limit (2/4/6) up to 30 dwellers per room, including Training Rooms and Vault Entrance defense.";
+            }
+        }
+        public override string Format { get { return "/unlimitedroom"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Sakinler" : "Dwellers"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsUnlimitedRoomCapacityEnabled; }
+            set { MenuPlugin.IsUnlimitedRoomCapacityEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    internal class InstantQuestTravelToggleCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Goreve Aninda Varis" : "Instant Quest Travel"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Gorev ekibini yola cikardiginizda saatlerce gidis suresini beklemeden aninda gorev konumuna ulastirir (ENTER aninda acilir)."
+                    : "Skips the outbound quest travel timer so your quest team reaches the quest location immediately.";
+            }
+        }
+        public override string Format { get { return "/instantquesttravel"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Otomatik Gorev" : "FSAutoQuest"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return AutoQuestPlugin.IsInstantQuestTravelEnabled; }
+            set { AutoQuestPlugin.SetInstantQuestTravelEnabled(value); }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    internal class AutoLootRoomToggleCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Girilen Odadaki Lootlari Oto Topla" : "Auto-Loot Entered Quest Rooms"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Gorevde bir odaya girdiginizde parlayan dolap/kasa konteynerlerini ve olu dusman cesetlerindeki lootlari tiklamadan otomatik toplar (Otomatik Gorev kapali olsa bile calisir)."
+                    : "Automatically collects glowing containers and dead enemy corpse drops whenever you enter a quest room (works even with Auto Quest turned off).";
+            }
+        }
+        public override string Format { get { return "/autolootroom"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Otomatik Gorev" : "FSAutoQuest"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return AutoQuestPlugin.IsAutoLootRoomEnabled; }
+            set { AutoQuestPlugin.SetAutoLootRoomEnabled(value); }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch]
+    internal static class UnlimitedWastelandTeamsPatch
+    {
+        [HarmonyLib.HarmonyPatch(typeof(global::Wasteland), "IsQuestTeamLimitReached")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_IsQuestTeamLimitReached(ref bool __result)
+        {
+            if (MenuPlugin.IsUnlimitedWastelandTeamsEnabled)
+            {
+                __result = false;
+                return false;
+            }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::Wasteland), "IsWastelandLimitReached")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_IsWastelandLimitReached(ref bool __result)
+        {
+            if (MenuPlugin.IsUnlimitedWastelandTeamsEnabled)
+            {
+                __result = false;
+                return false;
+            }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::Wasteland), "get_MaxMrHandy")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_GetMaxMrHandy(ref int __result)
+        {
+            if (MenuPlugin.IsUnlimitedWastelandTeamsEnabled)
+            {
+                __result = 999;
+                return false;
+            }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::Wasteland), "get_CanSendMrHandy")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_GetCanSendMrHandy(ref bool __result)
+        {
+            if (MenuPlugin.IsUnlimitedWastelandTeamsEnabled)
+            {
+                __result = true;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    internal class UnlimitedWastelandTeamsCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Sinirsiz Gorev Ekibi & Kasif" : "Unlimited Quest Teams & Explorers"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Ayni anda gonderilebilecek 3 gorev ekibi, 25 Corak Arazi kasifi ve 5 Mr. Handy sinirini tamamen kaldirir."
+                    : "Removes the 3-quest-team, 25-Wasteland-explorer, and 5-Mr. Handy Wasteland limits so you can send unlimited teams at once.";
+            }
+        }
+        public override string Format { get { return "/unlimitedteams"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Otomatik Gorev" : "FSAutoQuest"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsUnlimitedWastelandTeamsEnabled; }
+            set { MenuPlugin.IsUnlimitedWastelandTeamsEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    internal class ReturnAllExplorersCommand : CustomCommand
+    {
+        private static readonly MethodInfo _mSkipReturningTime =
+            typeof(global::WastelandTeam).GetMethod("SkipReturningTime", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Tum Kasifleri Aninda Geri Getir" : "Instant Return All Explorers"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Corak Arazideki (Wasteland) tum kesif sakinlerini ve Mr. Handy robotlarini aninda geri cagirip siginak kapisina ulastirir."
+                    : "Recalls all Wasteland explorers (including Mr. Handy robots) and skips their return travel so they arrive at the Vault door immediately.";
+            }
+        }
+        public override string Format { get { return "/returnexplorers"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Otomatik Gorev" : "FSAutoQuest"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override void Execute(CommandInput message)
+        {
+            try
+            {
+                if (!global::MonoSingleton<global::Wasteland>.IsInstanceValid || global::MonoSingleton<global::Wasteland>.Instance == null)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Sadece Vault (kasa) ekranindayken kullanilabilir."
+                        : "Can only be used while inside your Vault.");
+                    return;
+                }
+
+                var teams = global::MonoSingleton<global::Wasteland>.Instance.Teams;
+                if (teams == null || teams.Count == 0)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Corak Arazide aktif kasif bulunamadi."
+                        : "No active Wasteland explorers found.");
+                    return;
+                }
+
+                int count = 0;
+                for (int i = 0; i < teams.Count; i++)
+                {
+                    var t = teams[i];
+                    if (t == null) continue;
+                    if (t.IsQuest()) continue;
+
+                    var st = t.Status;
+                    if (st == global::EWastelandTeamStatus.Exploring)
+                    {
+                        t.RecallToVault(false);
+                        if (_mSkipReturningTime != null) _mSkipReturningTime.Invoke(t, null);
+                        count++;
+                    }
+                    else if (st == global::EWastelandTeamStatus.ReturningToVault)
+                    {
+                        if (_mSkipReturningTime != null) _mSkipReturningTime.Invoke(t, null);
+                        count++;
+                    }
+                }
+
+                if (count > 0)
+                {
+                    try { global::SerializeHelper.Save(false, true); } catch { }
+                    Notify(MenuPlugin.IsTurkish
+                        ? count + " kasif aninda siginak kapisina ulastirildi!"
+                        : count + " Wasteland explorer(s) returned to the Vault door immediately!");
+                }
+                else
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Geri cagrilacak Corak Arazi kasifi bulunamadi."
+                        : "No Wasteland explorers to recall.");
+                }
+            }
+            catch (Exception ex)
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogWarning("ReturnAllExplorers hatasi: " + ex.Message);
+            }
+        }
+
+        private static void Notify(string msg)
+        {
+            try
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogInfo("[Explorers] " + msg);
+                var menu = global::CTDynamicModMenu.CTDynamicModMenu.Instance;
+                if (menu != null) menu.DisplayMessage(msg);
+            }
+            catch { }
+        }
+    }
     internal class MaxLevelDwellersCommand : CustomCommand
     {
         public override string Name
@@ -1036,6 +2265,937 @@ namespace FSAutoQuest.Menu
         public override void Execute(CommandInput message)
         {
             AutoQuestPlugin.QueueMaxLevelDwellers();
+        }
+    }
+
+    /// <summary>
+    /// Tum Vault sakinlerine envanterdeki en yuksek hasarli silahlari ve calistiklari odanin
+    /// SPECIAL istatistigine en uygun kiyafetleri (cinsiyet uyumlulugu korunarak) otomatik giydirir.
+    /// </summary>
+    internal class AutoEquipBestGearCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "En Iyi Ekipmani Oto Giydir" : "Auto-Equip Best Gear"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Tum Vault sakinlerine envanterdeki en yuksek hasarli silahlari ve calistiklari odanin SPECIAL'ina (Guc->S, Su->P, Yemek->A vb.) en uygun kiyafetleri otomatik giydirir."
+                    : "Automatically equips all Vault dwellers with the highest-damage weapons and best room-matched SPECIAL outfits from your inventory (respecting gender rules).";
+            }
+        }
+        public override string Format { get { return "/autoequip"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Sakinler" : "Dwellers"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        private static void Notify(string msg)
+        {
+            try
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogInfo("[AutoEquip] " + msg);
+                var menu = global::CTDynamicModMenu.CTDynamicModMenu.Instance;
+                if (menu != null) menu.DisplayMessage(msg);
+            }
+            catch { }
+        }
+
+        private static float GetWeaponAvgDamage(global::DwellerItem item)
+        {
+            if (item == null) return 0f;
+            var data = item.GetItemData() as global::DwellerWeaponItem;
+            return data != null ? data.AverageDamage : 0f;
+        }
+
+        private static int ScoreOutfit(global::DwellerOutfitItem data, global::ESpecialStat roomStat)
+        {
+            if (data == null) return 0;
+            if (roomStat != global::ESpecialStat.None && roomStat != global::ESpecialStat.Max)
+            {
+                return data.GetStatIncreaseForSpecial(roomStat) * 100 + data.TotalStatIncrease;
+            }
+            return data.TotalStatIncrease;
+        }
+
+        private static bool IsOutfitValidForDweller(global::DwellerOutfitItem data, global::Dweller d)
+        {
+            if (data == null || d == null) return false;
+            try
+            {
+                return data.GetOutfitByGender(d.m_gender) != null;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+            try
+            {
+                if (global::MonoSingleton<global::QuestScene>.IsInstanceValid
+                    || !global::MonoSingleton<global::Vault>.IsInstanceValid
+                    || global::MonoSingleton<global::Vault>.Instance == null)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Sadece Vault (kasa) ekranindayken kullanilabilir."
+                        : "Can only be used while inside your Vault.");
+                    return;
+                }
+
+                var vault = global::MonoSingleton<global::Vault>.Instance;
+                var inv = vault.Inventory;
+                var allDwellers = vault.Dwellers;
+                if (inv == null || allDwellers == null || allDwellers.Count == 0)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Uygun sakin veya envanter bulunamadi."
+                        : "No eligible dwellers or inventory found.");
+                    return;
+                }
+
+                // Uygun Vault sakinlerini topla (olu, cocuk veya disarida/gorevde olanlari atla)
+                var eligible = new List<global::Dweller>(allDwellers.Count);
+                for (int i = 0; i < allDwellers.Count; i++)
+                {
+                    var d = allDwellers[i];
+                    if (d == null) continue;
+                    if (d.IsChild) continue;
+                    if (d.MyWastelandTeam != null) continue;
+                    if (d.Health != null && d.Health.PermaDeath) continue;
+                    eligible.Add(d);
+                }
+
+                if (eligible.Count == 0)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Ekipman giydirilecek uygun sakin bulunamadi."
+                        : "No eligible Vault dwellers to equip.");
+                    return;
+                }
+
+                // Kapi nobetcileri ve ust kat sakinleri once gelsin (baskin savunmasi icin en guclu silahlar ust katlara)
+                eligible.Sort((a, b) =>
+                {
+                    int pa = a.WorkingRoom != null && a.WorkingRoom.RoomType == global::ERoomType.Entrance ? 0 : 1;
+                    int pb = b.WorkingRoom != null && b.WorkingRoom.RoomType == global::ERoomType.Entrance ? 0 : 1;
+                    if (pa != pb) return pa.CompareTo(pb);
+                    float ya = a.transform != null ? a.transform.position.y : 0f;
+                    float yb = b.transform != null ? b.transform.position.y : 0f;
+                    return yb.CompareTo(ya);
+                });
+
+                int weaponsEquipped = 0;
+                int outfitsEquipped = 0;
+
+                // 1. SILAHLAR: Envanterdeki en yuksek hasarli silahlari dagit
+                var weaponPool = new List<global::DwellerItem>();
+                var rawWeapons = inv.GetItemsOfType(global::EItemType.Weapon, false);
+                if (rawWeapons != null)
+                {
+                    for (int i = 0; i < rawWeapons.Count; i++)
+                    {
+                        var w = rawWeapons[i];
+                        if (w != null && w.Owner == null && w.GetItemData() is global::DwellerWeaponItem)
+                            weaponPool.Add(w);
+                    }
+                }
+
+                if (weaponPool.Count > 0)
+                {
+                    for (int i = 0; i < eligible.Count; i++)
+                    {
+                        var d = eligible[i];
+                        float curDmg = GetWeaponAvgDamage(d.EquippedWeapon);
+
+                        int bestIdx = -1;
+                        float bestDmg = curDmg + 0.01f;
+                        for (int w = 0; w < weaponPool.Count; w++)
+                        {
+                            float dmg = GetWeaponAvgDamage(weaponPool[w]);
+                            if (dmg > bestDmg)
+                            {
+                                bestDmg = dmg;
+                                bestIdx = w;
+                            }
+                        }
+
+                        if (bestIdx >= 0)
+                        {
+                            var chosen = weaponPool[bestIdx];
+                            weaponPool.RemoveAt(bestIdx);
+                            var prev = d.EquippedWeapon;
+
+                            try
+                            {
+                                inv.RemoveItem(chosen);
+                                d.EquipWeapon(chosen);
+                                weaponsEquipped++;
+
+                                // Eski silah envantere donduyse havuza geri ekle (daha dusuk silahli sakinler kullansin)
+                                if (prev != null && prev != chosen && prev.Owner == null && inv.Items != null && inv.Items.Contains(prev))
+                                {
+                                    weaponPool.Add(prev);
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                }
+
+                // 2. KIYAFETLER: Calistigi odanin SPECIAL'ina en uygun kiyafeti giydir (cinsiyet uyumlu)
+                var outfitPool = new List<global::DwellerItem>();
+                var rawOutfits = inv.GetItemsOfType(global::EItemType.Outfit, false);
+                if (rawOutfits != null)
+                {
+                    for (int i = 0; i < rawOutfits.Count; i++)
+                    {
+                        var o = rawOutfits[i];
+                        if (o != null && o.Owner == null && o.GetItemData() is global::DwellerOutfitItem)
+                            outfitPool.Add(o);
+                    }
+                }
+
+                if (outfitPool.Count > 0)
+                {
+                    // Once belirli bir SPECIAL isteyen uretim odalarindaki sakinlere oncelik ver
+                    eligible.Sort((a, b) =>
+                    {
+                        var sa = a.WorkingRoom != null ? a.WorkingRoom.GetRoomSpecialStat() : global::ESpecialStat.None;
+                        var sb = b.WorkingRoom != null ? b.WorkingRoom.GetRoomSpecialStat() : global::ESpecialStat.None;
+                        int pa = (sa != global::ESpecialStat.None && sa != global::ESpecialStat.Max) ? 0 : 1;
+                        int pb = (sb != global::ESpecialStat.None && sb != global::ESpecialStat.Max) ? 0 : 1;
+                        return pa.CompareTo(pb);
+                    });
+
+                    for (int i = 0; i < eligible.Count; i++)
+                    {
+                        var d = eligible[i];
+                        var roomStat = d.WorkingRoom != null ? d.WorkingRoom.GetRoomSpecialStat() : global::ESpecialStat.None;
+                        var curData = d.EquippedOutfit != null ? d.EquippedOutfit.GetItemData() as global::DwellerOutfitItem : null;
+                        int curScore = ScoreOutfit(curData, roomStat);
+
+                        int bestIdx = -1;
+                        int bestScore = curScore;
+                        for (int o = 0; o < outfitPool.Count; o++)
+                        {
+                            var candData = outfitPool[o].GetItemData() as global::DwellerOutfitItem;
+                            if (!IsOutfitValidForDweller(candData, d)) continue;
+                            int sc = ScoreOutfit(candData, roomStat);
+                            if (sc > bestScore)
+                            {
+                                bestScore = sc;
+                                bestIdx = o;
+                            }
+                        }
+
+                        if (bestIdx >= 0)
+                        {
+                            var chosen = outfitPool[bestIdx];
+                            outfitPool.RemoveAt(bestIdx);
+                            var prev = d.EquippedOutfit;
+
+                            try
+                            {
+                                inv.RemoveItem(chosen);
+                                d.EquipOutfit(chosen, true);
+                                outfitsEquipped++;
+
+                                if (prev != null && prev != chosen && prev.Owner == null && inv.Items != null && inv.Items.Contains(prev))
+                                {
+                                    outfitPool.Add(prev);
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                }
+
+                if (weaponsEquipped > 0 || outfitsEquipped > 0)
+                {
+                    try { global::SerializeHelper.Save(false, true); } catch { }
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Oto-Ekipman tamamlandi: " + weaponsEquipped + " silah, " + outfitsEquipped + " kiyafet yukseltildi!"
+                        : "Auto-Equip complete: " + weaponsEquipped + " weapon(s) and " + outfitsEquipped + " outfit(s) upgraded!");
+                }
+                else
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Tum sakinler zaten envanterdeki en iyi ekipmana sahip."
+                        : "All dwellers already have the best gear available in your inventory.");
+                }
+            }
+            catch (Exception ex)
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogWarning("AutoEquip hatasi: " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Envanterdeki bosta duran en iyi Evcil Hayvanlari (Legendary -> Rare -> Common, yuksek bonus oncelikli)
+    /// kapi nobetcileri ve ust katlardan baslayarak tum uygun Vault sakinlerine otomatik dagitir.
+    /// </summary>
+    internal class AutoEquipBestPetsCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "En Iyi Petleri Oto Dagit" : "Auto-Equip Best Pets"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Envanterdeki bosta duran en iyi evcil hayvanlari (Legendary -> Rare -> Common) kapi nobetcileri ve ust katlardan baslayarak Vault sakinlerine otomatik dagitir."
+                    : "Automatically distributes the best available Pets from your inventory (Legendary -> Rare -> Common) to Vault dwellers, prioritizing Vault Entrance and upper floors.";
+            }
+        }
+        public override string Format { get { return "/autoequippets"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Sakinler" : "Dwellers"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        private static void Notify(string msg)
+        {
+            try
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogInfo("[AutoEquipPets] " + msg);
+                var menu = global::CTDynamicModMenu.CTDynamicModMenu.Instance;
+                if (menu != null) menu.DisplayMessage(msg);
+            }
+            catch { }
+        }
+
+        private static float ScorePet(global::DwellerItem item)
+        {
+            if (item == null || item.ExtraData == null) return -1f;
+            var data = item.GetItemData() as global::DwellerPetItem;
+            if (data == null) return -1f;
+            float rarityScore = (int)data.ItemRarity * 1000f;
+            var petUnique = item.ExtraData as global::PetUniqueData;
+            float bonusScore = petUnique != null ? petUnique.BonusValue : 0f;
+            return rarityScore + bonusScore;
+        }
+
+        public override void Execute(CommandInput message)
+        {
+            try
+            {
+                if (global::MonoSingleton<global::QuestScene>.IsInstanceValid
+                    || !global::MonoSingleton<global::Vault>.IsInstanceValid
+                    || global::MonoSingleton<global::Vault>.Instance == null)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Sadece Vault (kasa) ekranindayken kullanilabilir."
+                        : "Can only be used while inside your Vault.");
+                    return;
+                }
+
+                var vault = global::MonoSingleton<global::Vault>.Instance;
+                var inv = vault.Inventory;
+                var allDwellers = vault.Dwellers;
+                if (inv == null || allDwellers == null || allDwellers.Count == 0)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Uygun sakin veya envanter bulunamadi."
+                        : "No eligible dwellers or inventory found.");
+                    return;
+                }
+
+                var petPool = new List<global::DwellerItem>();
+                var rawPets = inv.GetItemsOfType(global::EItemType.Pet, false);
+                if (rawPets != null)
+                {
+                    for (int i = 0; i < rawPets.Count; i++)
+                    {
+                        var p = rawPets[i];
+                        if (p != null && p.Owner == null && p.ExtraData != null && p.GetItemData() is global::DwellerPetItem)
+                            petPool.Add(p);
+                    }
+                }
+
+                if (petPool.Count == 0)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Envanterde bosta evcil hayvan (Pet) bulunamadi."
+                        : "No available Pets found in your inventory.");
+                    return;
+                }
+
+                var eligible = new List<global::Dweller>(allDwellers.Count);
+                for (int i = 0; i < allDwellers.Count; i++)
+                {
+                    var d = allDwellers[i];
+                    if (d == null || d.IsChild || d.MyWastelandTeam != null) continue;
+                    if (d.Health != null && d.Health.PermaDeath) continue;
+                    eligible.Add(d);
+                }
+
+                // Kapi nobetcileri ve ust katlar once gelsin
+                eligible.Sort((a, b) =>
+                {
+                    int pa = a.WorkingRoom != null && a.WorkingRoom.RoomType == global::ERoomType.Entrance ? 0 : 1;
+                    int pb = b.WorkingRoom != null && b.WorkingRoom.RoomType == global::ERoomType.Entrance ? 0 : 1;
+                    if (pa != pb) return pa.CompareTo(pb);
+                    float ya = a.transform != null ? a.transform.position.y : 0f;
+                    float yb = b.transform != null ? b.transform.position.y : 0f;
+                    return yb.CompareTo(ya);
+                });
+
+                int equipped = 0;
+                for (int i = 0; i < eligible.Count && petPool.Count > 0; i++)
+                {
+                    var d = eligible[i];
+                    bool alreadyHasPet = d.EquippedPet != null;
+                    if (!alreadyHasPet && d.WorkingRoom != null && !d.WorkingRoom.CanDwellerWithPetBeAssigned())
+                        continue;
+
+                    float curScore = alreadyHasPet ? ScorePet(d.EquippedPet) : -1f;
+                    int bestIdx = -1;
+                    float bestScore = curScore + 0.01f;
+                    for (int p = 0; p < petPool.Count; p++)
+                    {
+                        float sc = ScorePet(petPool[p]);
+                        if (sc > bestScore)
+                        {
+                            bestScore = sc;
+                            bestIdx = p;
+                        }
+                    }
+
+                    if (bestIdx >= 0)
+                    {
+                        var chosen = petPool[bestIdx];
+                        petPool.RemoveAt(bestIdx);
+                        var prev = d.EquippedPet;
+
+                        try
+                        {
+                            inv.RemoveItem(chosen);
+                            d.EquipPet(chosen, false);
+                            equipped++;
+
+                            if (prev != null && prev != chosen && prev.Owner == null && prev.ExtraData != null && inv.Items != null && inv.Items.Contains(prev))
+                            {
+                                petPool.Add(prev);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+
+                if (equipped > 0)
+                {
+                    try { global::SerializeHelper.Save(false, true); } catch { }
+                    Notify(MenuPlugin.IsTurkish
+                        ? equipped + " sakin icin en iyi evcil hayvan (Pet) otomatik dagitildi!"
+                        : "Auto-Equipped best Pets on " + equipped + " dweller(s)!");
+                }
+                else
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Uygun oda pet kontenjani veya daha iyi Pet bulunamadi."
+                        : "No available room pet slots or better Pets found.");
+                }
+            }
+            catch (Exception ex)
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogWarning("AutoEquipPets hatasi: " + ex.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Envanterdeki giyilmemis tum Common / Normal / Rare silah ve kiyafetleri tek tikla Caps'e cevirir.
+    /// Legendary esyalara, giyili ekipmanlara, petlere, hurdalara ve tariflere asla dokunmaz.
+    /// </summary>
+    internal class SellCommonRareGearCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Common/Rare Ekipmanlari Sat" : "Sell All Common & Rare Gear"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Envanterdeki giyilmemis tum Common, Normal ve Rare silah/kiyafetleri tek tikla Caps'e cevirir. Legendary, giyili esya, Pet, hurda ve tariflere dokunmaz."
+                    : "Sells all unequipped Common, Normal, and Rare weapons & outfits in your inventory for Caps. Never touches Legendary gear, equipped items, Pets, Junk, or Recipes.";
+            }
+        }
+        public override string Format { get { return "/selljunkgear"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Esyalar" : "Items"; } }
+
+        public override bool IsToggle { get { return false; } }
+        public override bool HasConfig { get { return false; } }
+
+        private static void Notify(string msg)
+        {
+            try
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogInfo("[SellGear] " + msg);
+                var menu = global::CTDynamicModMenu.CTDynamicModMenu.Instance;
+                if (menu != null) menu.DisplayMessage(msg);
+            }
+            catch { }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+            try
+            {
+                if (global::MonoSingleton<global::QuestScene>.IsInstanceValid
+                    || !global::MonoSingleton<global::Vault>.IsInstanceValid
+                    || global::MonoSingleton<global::Vault>.Instance == null)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Sadece Vault (kasa) ekranindayken kullanilabilir."
+                        : "Can only be used while inside your Vault.");
+                    return;
+                }
+
+                var vault = global::MonoSingleton<global::Vault>.Instance;
+                var inv = vault.Inventory;
+                if (inv == null || inv.Items == null || inv.Items.Count == 0)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Envanterde satilacak Common/Rare ekipman bulunamadi."
+                        : "No Common/Rare gear found to sell.");
+                    return;
+                }
+
+                var toSell = new List<global::DwellerItem>();
+                int totalCaps = 0;
+
+                for (int i = 0; i < inv.Items.Count; i++)
+                {
+                    var item = inv.Items[i];
+                    if (item == null || item.Owner != null || item.IsRecipe()) continue;
+
+                    var type = item.ItemType;
+                    if (type != global::EItemType.Weapon && type != global::EItemType.Outfit) continue;
+
+                    var data = item.GetItemData();
+                    if (data == null) continue;
+
+                    var rarity = data.ItemRarity;
+                    if (rarity == global::EItemRarity.Common
+                        || rarity == global::EItemRarity.Normal
+                        || rarity == global::EItemRarity.Rare)
+                    {
+                        toSell.Add(item);
+                        int price = data.SellPrice;
+                        if (price > 0) totalCaps += price;
+                    }
+                }
+
+                if (toSell.Count == 0)
+                {
+                    Notify(MenuPlugin.IsTurkish
+                        ? "Envanterde satilacak Common/Rare silah veya kiyafet bulunamadi."
+                        : "No Common/Rare weapons or outfits found to sell.");
+                    return;
+                }
+
+                for (int i = 0; i < toSell.Count; i++)
+                {
+                    try { inv.RemoveItem(toSell[i]); } catch { }
+                }
+
+                if (totalCaps > 0 && vault.Storage != null)
+                {
+                    try
+                    {
+                        vault.Storage.AddResource(new global::GameResources(global::EResource.Nuka, totalCaps));
+                    }
+                    catch { }
+                }
+
+                try { global::SerializeHelper.Save(false, true); } catch { }
+
+                Notify(MenuPlugin.IsTurkish
+                    ? toSell.Count + " adet Common/Rare esya satildi (+" + totalCaps + " Caps)!"
+                    : "Sold " + toSell.Count + " Common/Rare item(s) for +" + totalCaps + " Caps!");
+            }
+            catch (Exception ex)
+            {
+                if (MenuPlugin.Log != null) MenuPlugin.Log.LogWarning("SellCommonRareGear hatasi: " + ex.Message);
+            }
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch]
+    internal static class UnlimitedWastelandCarryPatch
+    {
+        [HarmonyLib.HarmonyPatch(typeof(global::WastelandTeam), "CheckInventoryFull")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_CheckInventoryFull(global::WastelandTeam __instance, ref bool __result)
+        {
+            if (MenuPlugin.IsUnlimitedWastelandCarryEnabled)
+            {
+                try
+                {
+                    if (__instance != null && __instance.TeamEquipment != null && __instance.TeamEquipment.Inventory != null)
+                    {
+                        var inv = __instance.TeamEquipment.Inventory;
+                        if (inv.EmptySpace() < 50)
+                        {
+                            inv.SetMaxItems(99999);
+                        }
+                    }
+                }
+                catch { }
+                __result = false;
+                return false;
+            }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::WastelandTeam), "CheckNukaCapsLimit")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_CheckNukaCapsLimit()
+        {
+            if (MenuPlugin.IsUnlimitedWastelandCarryEnabled)
+            {
+                return false;
+            }
+            return true;
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(global::WastelandParameters), "get_MaxCapsPerMrHandy")]
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix_MaxCapsPerMrHandy(ref int __result)
+        {
+            if (MenuPlugin.IsUnlimitedWastelandCarryEnabled)
+            {
+                __result = 9999999;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    internal class UnlimitedWastelandCarryCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Sinirsiz Corak Arazi Canta Siniri" : "Unlimited Wasteland Carry Limit"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Corak Arazi (Wasteland) kasiflerinin 100 esya ve Mr. Handy 5000 Caps tasima sinirini kaldirir; cantalari doldu diye zorla geri donmezler."
+                    : "Removes the 100-item Wasteland explorer carry limit and 5000-Caps Mr. Handy limit so explorers never get forced to return early.";
+            }
+        }
+        public override string Format { get { return "/unlimitedcarry"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Esyalar" : "Items"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsUnlimitedWastelandCarryEnabled; }
+            set { MenuPlugin.IsUnlimitedWastelandCarryEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    internal static class InstantBarberAndCraftController
+    {
+        private static float _nextCheckTime;
+
+        public static void TickUpdate()
+        {
+            if (!MenuPlugin.IsInstantBarberAndCraftEnabled) return;
+            if (Time.timeScale <= 0f) return;
+            float now = Time.unscaledTime;
+            if (now < _nextCheckTime) return;
+            _nextCheckTime = now + 1.0f;
+
+            if (global::MonoSingleton<global::QuestScene>.IsInstanceValid) return;
+            if (!global::MonoSingleton<global::Vault>.IsInstanceValid) return;
+            var vault = global::MonoSingleton<global::Vault>.Instance;
+            if (vault == null || vault.Rooms == null) return;
+
+            var rooms = vault.Rooms;
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                var room = rooms[i];
+                if (room == null) continue;
+
+                var barber = room as global::BarberShopRoom;
+                if (barber != null)
+                {
+                    try
+                    {
+                        if (barber.IsCustomizationActive())
+                        {
+                            barber.CompleteCustomizationNow();
+                        }
+                    }
+                    catch { }
+                    continue;
+                }
+
+                var craft = room as global::CraftingRoom;
+                if (craft != null)
+                {
+                    try
+                    {
+                        if (craft.HasCraftingItem() && !craft.IsWorkCompleted())
+                        {
+                            craft.CompleteCraftNow();
+                        }
+                    }
+                    catch { }
+                }
+            }
+        }
+    }
+
+    internal class InstantBarberAndCraftCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Aninda Berber & Uretim/Tema" : "Instant Barber & Theme Crafting"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Berberdeki (Barber Shop) gorunum degisimlerini ve Tema/Silah/Kiyafet Atolyesindeki tum uretimleri Quantum harcamadan aninda tamamlar."
+                    : "Instantly finishes Barber Shop customizations and all Theme/Weapon/Outfit Workshop crafting without spending Nuka-Cola Quantum.";
+            }
+        }
+        public override string Format { get { return "/instantcraft"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Odalar" : "Rooms"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsInstantBarberAndCraftEnabled; }
+            set { MenuPlugin.IsInstantBarberAndCraftEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(global::GameQualityManager), "SetTargetFrameRate")]
+    internal static class UnlockFpsPatch
+    {
+        public static void ApplyNow(bool unlocked)
+        {
+            try
+            {
+                if (unlocked)
+                {
+                    QualitySettings.vSyncCount = 0;
+                    Application.targetFrameRate = -1;
+                }
+                else
+                {
+                    Application.targetFrameRate = 60;
+                }
+            }
+            catch { }
+        }
+
+        [HarmonyLib.HarmonyPrefix]
+        private static bool Prefix()
+        {
+            if (MenuPlugin.IsUnlockFpsEnabled)
+            {
+                ApplyNow(true);
+                return false;
+            }
+            return true;
+        }
+    }
+
+    internal class UnlockFpsToggleCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "FPS Kilidini Kaldir (60+ FPS)" : "Unlock FPS (60+ FPS)"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "Oyunun 60 FPS sabit sinirini (GameQualityManager.SetTargetFrameRate) ve VSync kilidini kaldirir."
+                    : "Overrides the hardcoded 60 FPS cap (GameQualityManager.SetTargetFrameRate) and disables VSync for unlimited FPS.";
+            }
+        }
+        public override string Format { get { return "/unlockfps"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Ayarlar" : "Settings"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsUnlockFpsEnabled; }
+            set { MenuPlugin.IsUnlockFpsEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
+        }
+    }
+
+    /// <summary>
+    /// 200+ sakinlik buyuk Vault'larda Unity ana is parcacigi yukunu azaltir:
+    /// ekran disindaki sakin ve robotlarin Animator + SkinnedMeshRenderer guncellemelerini kapatir
+    /// ve SkinWeights/pixelLightCount ayarlarini optimize eder.
+    /// </summary>
+    internal static class VaultPerformanceBoostController
+    {
+        private static float _nextPassTime;
+        private static bool _savedDefaults;
+        private static SkinWeights _origSkinWeights;
+        private static int _origPixelLightCount;
+
+        public static void ApplyGlobalQuality(bool enabled)
+        {
+            try
+            {
+                if (!_savedDefaults)
+                {
+                    _origSkinWeights = QualitySettings.skinWeights;
+                    _origPixelLightCount = QualitySettings.pixelLightCount;
+                    _savedDefaults = true;
+                }
+
+                if (enabled)
+                {
+                    QualitySettings.skinWeights = SkinWeights.TwoBones;
+                    QualitySettings.pixelLightCount = 1;
+                    _nextPassTime = 0f; // ilk firsatta tum sakinlere uygula
+                }
+                else
+                {
+                    QualitySettings.skinWeights = _origSkinWeights;
+                    QualitySettings.pixelLightCount = _origPixelLightCount;
+                    ApplyToVaultEntities(false);
+                }
+            }
+            catch { }
+        }
+
+        public static void TickUpdate()
+        {
+            if (!MenuPlugin.IsVaultFpsBoostEnabled) return;
+            float now = Time.unscaledTime;
+            if (now < _nextPassTime) return;
+            _nextPassTime = now + 5.0f;
+
+            ApplyToVaultEntities(true);
+        }
+
+        private static void ApplyToVaultEntities(bool cullOffscreen)
+        {
+            try
+            {
+                if (global::MonoSingleton<global::QuestScene>.IsInstanceValid) return;
+                if (!global::MonoSingleton<global::Vault>.IsInstanceValid) return;
+                var vault = global::MonoSingleton<global::Vault>.Instance;
+                if (vault == null) return;
+
+                var mode = cullOffscreen ? AnimatorCullingMode.CullUpdateTransforms : AnimatorCullingMode.AlwaysAnimate;
+
+                var dwellers = vault.Dwellers;
+                if (dwellers != null)
+                {
+                    for (int i = 0; i < dwellers.Count; i++)
+                    {
+                        var d = dwellers[i];
+                        if (d == null) continue;
+                        OptimizeTransform(d.transform, mode, !cullOffscreen);
+                    }
+                }
+
+                var rooms = vault.Rooms;
+                if (rooms != null)
+                {
+                    for (int r = 0; r < rooms.Count; r++)
+                    {
+                        var room = rooms[r];
+                        if (room == null || room.VaultHelperList == null) continue;
+                        var helpers = room.VaultHelperList;
+                        for (int h = 0; h < helpers.Count; h++)
+                        {
+                            var helper = helpers[h];
+                            if (helper != null) OptimizeTransform(helper.transform, mode, !cullOffscreen);
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private static void OptimizeTransform(Transform tr, AnimatorCullingMode mode, bool updateOffscreen)
+        {
+            if (tr == null) return;
+            var anim = tr.GetComponentInChildren<Animator>();
+            if (anim != null && anim.cullingMode != mode)
+                anim.cullingMode = mode;
+
+            var smr = tr.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (smr != null && smr.updateWhenOffscreen != updateOffscreen)
+                smr.updateWhenOffscreen = updateOffscreen;
+        }
+    }
+
+    internal class VaultPerformanceBoostCommand : CustomCommand
+    {
+        public override string Name
+        {
+            get { return MenuPlugin.IsTurkish ? "Buyuk Vault FPS Optimizasyonu" : "Large Vault FPS Boost"; }
+        }
+        public override string Description
+        {
+            get
+            {
+                return MenuPlugin.IsTurkish
+                    ? "200+ sakinlik kasalarda ekran disindaki sakin ve robotlarin Animator/SkinnedMesh hesaplamalarini durdurup SkinWeights ayarini hafifletir."
+                    : "Optimizes large 200+ dweller vaults by culling off-screen Animator and SkinnedMesh updates and lowering SkinWeights overhead.";
+            }
+        }
+        public override string Format { get { return "/fpsboost"; } }
+        public override string Category { get { return MenuPlugin.IsTurkish ? "Ayarlar" : "Settings"; } }
+
+        public override bool IsToggle { get { return true; } }
+        public override bool HasConfig { get { return false; } }
+
+        public override bool IsEnabled
+        {
+            get { return MenuPlugin.IsVaultFpsBoostEnabled; }
+            set { MenuPlugin.IsVaultFpsBoostEnabled = value; }
+        }
+
+        public override void Execute(CommandInput message)
+        {
         }
     }
 

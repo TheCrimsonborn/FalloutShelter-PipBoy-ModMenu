@@ -357,3 +357,42 @@ Cached ProbePlugin trace file checks for 10 seconds to prevent repeated disk I/O
 - Otomatik Ödül Toplama artık Battle Pass tema pencerelerine dokunmuyor; görev tema pencerelerinde ise yalnızca ilgili buton aktif ve tıklanabilir olduğunda (1.5s bekleme süresiyle) işlem yapıyor.
 - ProbePlugin izleme dosyası kontrolü 10 saniye önbelleğe alınarak gereksiz disk kontrolleri önlendi.
 ================================================================================
+
+
+--------------------------------------------------------------------------------
+VERSION: 1.5.0
+--------------------------------------------------------------------------------
+[Nexus Kopyala-Yapıştır / English]:
+Major QoL & Performance Feature Update (15+ new unique commands and Harmony patches, all bilingual EN/TR with English slash commands).
+Bulk Box Openers (Resources tab): added frame-paced, freeze-free one-click openers for Vault-Tec Lunchboxes (/openlunchboxes), Pet Carriers (/openpetcarriers), Mr. Handy Boxes (/openmrhandy), and All Boxes at once (/openallboxes).
+Vault-Wide Auto-Collect & Auto Level-Up (/vaultautocollect): automatically collects ready resources (Power, Food, Water, Medbay, Science, Nuka-Cola), finished Crafting items, completed SPECIAL training, and green dweller Level-Up arrows across the entire Vault.
+Smart Auto-Equip Best Gear (/autoequip): equips all Vault dwellers with highest-damage weapons (prioritizing Vault Entrance & upper floors) and best room-matched SPECIAL outfits while respecting gender rules and returning swapped gear to the pool.
+Auto-Equip Best Pets (/autoequippets): distributes available Pets (Legendary -> Rare -> Common by bonus value) across Vault dwellers while respecting room pet limits.
+Sell All Common & Rare Gear (/selljunkgear): sells all unequipped Common, Normal, and Rare weapons & outfits for native Caps while never touching Legendary items, equipped gear, Pets, Junk, or Recipes.
+Unlimited Robots Per Floor (/unlimitedrobots): removes the 'Only 1 Robot Per Floor' limit so you can assign multiple Mr. Handy / Victor / Curie / Snip-Snip robots to the same floor (persisted across save reloads).
+Unlimited Dwellers Per Room (/unlimitedroom): raises per-room dweller capacity (2/4/6) up to 30 dwellers per room (including Training Rooms and Vault Entrance) with safe round-robin position sharing and Elevator/Overseer protection.
+Free Revive & Auto-Repair Robots (/freerevive): makes all dweller revives (Vault, Wasteland, Quests) and robot repairs cost 0 Caps and automatically repairs destroyed Mr. Handy / Victor / Curie robots in your Vault.
+Instant Quest Travel (/instantquesttravel) & Instant Return All Explorers (/returnexplorers): skips outbound quest travel timers without spending Quantum and recalls all Wasteland explorers/Mr. Handys straight to the Vault door.
+Auto-Loot Entered Quest Rooms (/autolootroom): automatically collects glowing containers and dead enemy corpse drops whenever you enter a quest room, even when Auto Quest is turned off.
+Unlimited Quest Teams & Explorers (/unlimitedteams): removes the 3-quest-team, 25-Wasteland-explorer, and 5-Mr. Handy Wasteland caps.
+Unlimited Wasteland Carry Limit (/unlimitedcarry): removes the 100-item Wasteland explorer carry cap and 5,000-Caps Mr. Handy cap.
+Instant Barber & Theme Crafting (/instantcraft): instantly finishes Barber Shop customizations and Theme/Weapon/Outfit Workshop crafting without spending Quantum.
+Unlock FPS (/unlockfps) & Large Vault FPS Boost (/fpsboost): overrides the hardcoded 60 FPS cap (Application.targetFrameRate = -1, vSyncCount = 0) and culls off-screen Animator/SkinnedMesh updates on large 200+ dweller vaults.
+Hardened Harmony initialization: each HarmonyPatch class is now patched in its own isolated try/catch block so a single patch failure can never affect the Pip-Boy theme or other patches.
+
+[Türkçe Açıklaması]:
+- Dev Yeni Özellik & Performans Güncellemesi (15+ yeni özgün komut ve Harmony yaması, tam TR/EN çift dil ve İngilizce slash komutları).
+- Toplu Kutu Açıcılar (Kaynaklar sekmesi): Vault-Tec Lunchbox (/openlunchboxes), Pet Carrier (/openpetcarriers), Mr. Handy (/openmrhandy) ve Tüm Kutular (/openallboxes) tek tıkla, donmadan açılır.
+- Tüm Vault Oto-Toplama & Seviye Atlama (/vaultautocollect): Vault genelindeki hazır kaynak, Crafting, SPECIAL eğitim ve sakin Level-Up oklarını otomatik toplar.
+- Akıllı En İyi Ekipman Giydirme (/autoequip): En yüksek hasarlı silahları (kapı & üst kat öncelikli) ve çalışılan odanın SPECIAL'ına en uygun cinsiyet-uyumlu kıyafetleri tek tıkla dağıtır.
+- En İyi Petleri Oto Dağıt (/autoequippets): Envanterdeki Pet'leri nadirlik ve bonusa göre oda pet sınırını bozmadan dağıtır.
+- Common/Rare Ekipmanları Tek Tıkla Sat (/selljunkgear): Giyilmemiş Common/Normal/Rare silah ve kıyafetleri gerçek fiyatından Caps'e çevirir (Legendary, giyili eşya, Pet, hurda ve tariflere dokunmaz).
+- Kat Başına Sınırsız Robot (/unlimitedrobots): 'ONLY 1 ROBOT PER FLOOR' sınırını kaldırır.
+- Oda Başına Sınırsız Sakin (/unlimitedroom): Odaların 2/4/6 sakin sınırını 30'a çıkarır (Asansör ve Overseer's Office korunur).
+- Ücretsiz Canlandırma & Oto Robot Tamir (/freerevive): Tüm sakin canlandırma ve robot tamir ücretlerini 0 Caps yapar; Vault'ta patlayan robotları otomatik tamir eder.
+- Göreve Anında Varış (/instantquesttravel), Tüm Kaşifleri Anında Geri Getir (/returnexplorers) ve Girilen Odadaki Lootları Oto Topla (/autolootroom — Auto Quest kapalıyken de çalışır).
+- Sınırsız Görev Ekibi & Kaşif (/unlimitedteams) ve Sınırsız Çorak Arazi Çanta Sınırı (/unlimitedcarry — 100 eşya & 5000 Caps sınırı kalkar).
+- Anında Berber & Tema/Üretim (/instantcraft): Berber değişimleri ve Tema/Silah/Kıyafet Atölyesi üretimleri Quantum harcamadan anında biter.
+- FPS Kilidini Kaldır (/unlockfps — 60+ FPS) ve Büyük Vault FPS Optimizasyonu (/fpsboost — ekran dışı Animator/SkinnedMesh optimizasyonu).
+- Harmony başlatma güvenliği: Her [HarmonyPatch] sınıfı kendi izole try/catch bloğunda uygulanır.
+================================================================================

@@ -32,6 +32,8 @@ namespace FSAutoQuest
         internal static ConfigEntry<bool> CfgAutoHeal;
         internal static ConfigEntry<bool> CfgAutoReturn;
         public static ConfigEntry<bool> CfgInstantReturn;
+        public static ConfigEntry<bool> CfgInstantQuestTravel;
+        public static ConfigEntry<bool> CfgAutoLootRoom;
         internal static ConfigEntry<bool> CfgRefill;
         internal static ConfigEntry<bool> CfgAutoRevive;
         internal static ConfigEntry<int> CfgStimpak;
@@ -52,6 +54,7 @@ namespace FSAutoQuest
         private float _nextSweepTime;
         private float _nextRoomCacheRefreshTime;
         private float _nextVaultTeamScanTime;
+        private float _nextAutoLootRoomTime;
 
         private string _questId;
         private float _questSeenAt;
@@ -153,6 +156,36 @@ namespace FSAutoQuest
                 Log.LogInfo("Aninda Kapiya Ulas: " + (value ? "ACIK" : "KAPALI"));
         }
 
+        public static bool IsInstantQuestTravelEnabled
+        {
+            get { return CfgInstantQuestTravel != null && CfgInstantQuestTravel.Value; }
+            set { SetInstantQuestTravelEnabled(value); }
+        }
+
+        public static void SetInstantQuestTravelEnabled(bool value)
+        {
+            if (CfgInstantQuestTravel == null) return;
+            bool changed = CfgInstantQuestTravel.Value != value;
+            CfgInstantQuestTravel.Value = value;
+            if (changed && Log != null)
+                Log.LogInfo("Goreve Aninda Varis: " + (value ? "ACIK" : "KAPALI"));
+        }
+
+        public static bool IsAutoLootRoomEnabled
+        {
+            get { return CfgAutoLootRoom != null && CfgAutoLootRoom.Value; }
+            set { SetAutoLootRoomEnabled(value); }
+        }
+
+        public static void SetAutoLootRoomEnabled(bool value)
+        {
+            if (CfgAutoLootRoom == null) return;
+            bool changed = CfgAutoLootRoom.Value != value;
+            CfgAutoLootRoom.Value = value;
+            if (changed && Log != null)
+                Log.LogInfo("Girilen Oda Oto Loot: " + (value ? "ACIK" : "KAPALI"));
+        }
+
         public static bool IsAutoKillEnemiesEnabled
         {
             get { return CfgAutoKillEnemies == null || CfgAutoKillEnemies.Value; }
@@ -229,6 +262,10 @@ namespace FSAutoQuest
                 "Gorev basarili olunca otomatik olarak kasaya don. (Kapaliysa kullanicinin Return to Vault butonuna basmasini bekler)");
             CfgInstantReturn = Config.Bind("Genel", "AnindaKapiyaUlas", true,
                 "Gorev bittiginde saatlerce yurume suresini beklemeden ekibi aninda siginak kapisina ulastirir.");
+            CfgInstantQuestTravel = Config.Bind("Genel", "AnindaGoreveVaris", false,
+                "Gorev ekibi yola ciktiginda saatlerce gidis suresini beklemeden ekibi aninda gorev konumuna ulastirir.");
+            CfgAutoLootRoom = Config.Bind("Genel", "OdaLootOtoTopla", true,
+                "Gorevde bir odaya girildiginde parlayan konteyner ve olu dusman lootlarini otomatik toplar (Otomatik Gorev kapali olsa bile calisir).");
             CfgAutoKillEnemies = Config.Bind("Genel", "DusmanlariOldur", true,
                 "Gorevdeki tum dusman NPC'leri otomatik oldur. (Dost ve diyalog NPC'lerine asla dokunmaz)");
             CfgAutoCollectRewards = Config.Bind("Genel", "OtomatikOdulTopla", true,
@@ -264,6 +301,7 @@ namespace FSAutoQuest
                 HandleHotkeys();
                 ProcessLevelQueue();
                 ProcessRewardWindows();
+                TickAutoLootCurrentRoom();
 
                 if (!CfgEnabled.Value) return;
                 if (Time.timeScale <= 0f) return;
@@ -439,8 +477,9 @@ namespace FSAutoQuest
 
             bool needBoxCheck = _pendingQuestLunchboxes > 0 || _pendingQuestPetCarriers > 0 || _pendingQuestMrHandy > 0;
             bool needInstantReturn = CfgInstantReturn != null && CfgInstantReturn.Value;
+            bool needInstantTravel = CfgInstantQuestTravel != null && CfgInstantQuestTravel.Value;
 
-            if ((needBoxCheck || needInstantReturn) && Time.unscaledTime >= _nextVaultTeamScanTime)
+            if ((needBoxCheck || needInstantReturn || needInstantTravel) && Time.unscaledTime >= _nextVaultTeamScanTime)
             {
                 _nextVaultTeamScanTime = Time.unscaledTime + 0.6f;
                 try
@@ -478,6 +517,16 @@ namespace FSAutoQuest
                                 {
                                     Call(t, "SkipReturningTime");
                                     Logger.LogInfo("Gorev donus yolculugu tamamlandi, sakinler siginak kapisina ulasti.");
+                                }
+                            }
+
+                            if (needInstantTravel && status == 7) // GoingToQuest
+                            {
+                                bool isQuest = Truthy(Call(t, "IsQuest"));
+                                if (isQuest)
+                                {
+                                    Call(t, "SkipGoingToQuestTime");
+                                    Logger.LogInfo("Goreve gidis suresi atlandi, ekip gorev konumuna ulasti.");
                                 }
                             }
                         }
@@ -791,6 +840,83 @@ namespace FSAutoQuest
                         return;
                     }
                 }
+            }
+        }
+
+        private void TickAutoLootCurrentRoom()
+        {
+            if (CfgAutoLootRoom == null || !CfgAutoLootRoom.Value) return;
+            if (Time.timeScale <= 0f) return;
+            float now = Time.unscaledTime;
+            if (now < _nextAutoLootRoomTime) return;
+            _nextAutoLootRoomTime = now + 0.35f;
+
+            try
+            {
+                object qs, qdm;
+                string qid;
+                if (!TryGetActiveQuest(out qs, out qdm, out qid)) return;
+
+                var gvm = Singleton("QuestGameViewManager");
+                var room = gvm != null ? M(gvm, "CurrentRoom") : null;
+                if (room == null) return;
+
+                // 1. Parlayan konteynerleri (kasa, dolap, masa vb.) aninda topla
+                var lootList = M(room, "m_lootObjects") as IList;
+                if (lootList != null && lootList.Count > 0)
+                {
+                    while (lootList.Count > 0)
+                    {
+                        var lootObj = lootList[0];
+                        if (lootObj == null) { lootList.RemoveAt(0); continue; }
+                        var containedLoot = M(lootObj, "ContainedLoot");
+                        Call(room, "OnLootCollectedFromContainer", containedLoot, lootObj);
+                        if (lootList.Count > 0 && lootList[0] == lootObj)
+                        {
+                            lootList.RemoveAt(0);
+                        }
+                    }
+                }
+
+                // 2. Odadaki olu dusman cesetlerinin parlayan lootlarini aninda topla
+                var fighters = M(room, "m_fighterInstances") as IList;
+                if (fighters != null && fighters.Count > 0)
+                {
+                    bool anyDead = false;
+                    for (int i = 0; i < fighters.Count; i++)
+                    {
+                        var f = fighters[i];
+                        if (f == null) continue;
+                        bool alive = false;
+                        try { alive = Truthy(Call(f, "IsAlive")); } catch { }
+                        if (!alive)
+                        {
+                            if (!anyDead)
+                            {
+                                anyDead = true;
+                                try { Call(room, "ShowCorpsesLoot", true); } catch { }
+                            }
+                            try
+                            {
+                                SetMember(f, "m_canCollectLoot", true);
+                                Call(f, "OnCollect");
+                            }
+                            catch
+                            {
+                                try
+                                {
+                                    Call(f, "CollectLoot");
+                                    Call(f, "ReleaseInstance");
+                                }
+                                catch { }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogV("Oda oto-loot hatasi: " + Inner(ex).Message);
             }
         }
 
